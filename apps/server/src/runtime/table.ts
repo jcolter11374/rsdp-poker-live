@@ -35,7 +35,7 @@ import {
 } from '@rsdp/engine/settings';
 import { bombPotDue, bombPotSchema, bounty72Schema, nitClears, nitSchema, sevenDeuceWinners } from '@rsdp/engine/modifiers';
 import { bringInFor, gameTitle, skipsMixedGameAnte, studAnteForBigBlindAnte } from '@rsdp/engine/variants';
-import { BOT_LEVELS, BOT_LOOKS, type BotLevel, type BotNote, type CoachTip, type RotationView, type TurnKey } from '@rsdp/engine/wire';
+import { BOT_LEVELS, BOT_LOOKS, dealMs, type BotLevel, type BotNote, type CoachTip, type RotationView, type TurnKey } from '@rsdp/engine/wire';
 import {
   RUNTIME_VERSION,
   systemClock,
@@ -250,6 +250,12 @@ export class TableRuntime {
   private hostTimer: unknown = null;
   /** The next deal was put back to wait for a connected player's seed (fairReadyAt); it may come forward when it arrives. */
   private seedWait = false;
+  /**
+   * Players a tournament has just put at this table, and how long the next deal waits for each one's seed whether or
+   * not their browser has got here yet (#526): placed by the event, not by their own click, they are still on the lobby
+   * page or at their old table. Kept in memory only, and cleared at the deal.
+   */
+  private readonly seedGrace = new Map<PlayerId, number>();
   /**
    * The coach tip for one turn, so asking again (or from another tab) costs nothing, even while it is still being
    * worked out. Never saved.
@@ -1223,6 +1229,8 @@ export class TableRuntime {
   /**
    * The earliest the next hand may be dealt: FAIR_LEAD_MS after its commitment appeared, or later, up to
    * FAIR_SEED_WAIT_MS, while a seated player who is connected (not a bot) hasn't sent a seed yet.
+   * A player a tournament has just seated here (its first hand, a late entry, a move from another table) is waited
+   * for as long, counted from when they were seated, even before their browser has opened this table.
    */
   private fairReadyAt(): number {
     const committedAt = this.state.fair?.committedAt ?? 0;
@@ -1230,7 +1238,13 @@ export class TableRuntime {
     if (this.fairLeadMs === 0) return lead;
     const seeds = this.state.fair?.clientSeeds ?? {};
     const waiting = this.state.seats.some((x) => x && !this.isBot(x.playerId) && (this.connections.get(x.playerId) ?? 0) > 0 && !seeds[x.playerId]);
-    return waiting ? Math.max(lead, committedAt + FAIR_SEED_WAIT_MS) : lead;
+    let ready = waiting ? Math.max(lead, committedAt + FAIR_SEED_WAIT_MS) : lead;
+    // Someone the tournament has just seated here gets the same wait from when they were seated, connected yet or not.
+    for (const x of this.state.seats) {
+      const until = x && !this.isBot(x.playerId) && !seeds[x.playerId] ? this.seedGrace.get(x.playerId) : undefined;
+      if (until !== undefined) ready = Math.max(ready, until);
+    }
+    return ready;
   }
 
   /**
@@ -1251,6 +1265,7 @@ export class TableRuntime {
     const f = this.fairState();
     f.next = this.newServerSeed();
     f.clientSeeds = {};
+    this.seedGrace.clear();
   }
 
   /** The host stopped the game: every hand so far may be checked once it stays stopped FAIR_STOP_REVEAL_MS. */
@@ -2381,6 +2396,12 @@ export class TableRuntime {
     };
     // A moved or newly seated player is still on their way to the table.
     if (!this.isOnline(input.playerId)) this.offlineSince.set(input.playerId, this.clock.now());
+    // So the next deal waits a little for their browser's seed (fairReadyAt). The commitment is made now if the table
+    // has none yet, so it has aged its lead time by the time they get here.
+    if (this.fairLeadMs > 0) {
+      this.fairState();
+      this.seedGrace.set(input.playerId, this.clock.now() + FAIR_SEED_WAIT_MS);
+    }
     this.sync();
   }
 
@@ -3463,7 +3484,13 @@ export class TableRuntime {
         return false;
       }
       const key = `${hand.input.handId}:${hand.events.length}`;
-      if (!s.turn || s.turn.key !== key) s.turn = this.newTurn(key, toAct);
+      if (!s.turn || s.turn.key !== key) {
+        // The first turn of a hand waits for the opening deal to be drawn (#527): browsers deal it a card at a time.
+        // Only the deal before the first street is drawn that way; a bomb pot's first turn comes with its flop.
+        const opening = hand.street === 0 && !hand.events.some((e) => e.t === 'action');
+        const cardsEach = opening ? Math.max(0, ...hand.events.map((e) => (e.t === 'deal' ? e.cards.length : 0))) : 0;
+        s.turn = this.newTurn(key, toAct, dealMs(cardsEach, s.seats.length));
+      }
       const due = this.botDue();
       if (due !== null && now >= due) {
         this.botMove(toAct);
@@ -3656,10 +3683,11 @@ export class TableRuntime {
     return times.length ? Math.min(...times) : null;
   }
 
-  private newTurn(key: string, seatNo: number) {
-    const now = this.clock.now();
+  /** A fresh turn. `wait`: time before its clock starts, for the opening deal to be drawn. */
+  private newTurn(key: string, seatNo: number, wait = 0) {
+    const startedAt = this.clock.now() + wait;
     const clock = this.state.settings.timing.decisionSeconds;
-    return { key, seat: seatNo, startedAt: now, deadline: clock > 0 ? now + clock * 1000 : null, usingBank: false, bankFrom: null };
+    return { key, seat: seatNo, startedAt, deadline: clock > 0 ? startedAt + clock * 1000 : null, usingBank: false, bankFrom: null };
   }
 
   /**

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { apply, createTournament, defaultSettings, type TournamentState } from '@rsdp/tournament';
+import { fileStem, localDay } from '../records';
 import { resultsCsv, resultsFileName, tableChatText } from './results';
 
-const T0 = Date.parse('2026-10-30T02:00:00Z');
+// Noon by the clock of wherever the tests run, so the file's day doesn't depend on the time zone.
+const T0 = new Date(2026, 9, 30, 12).getTime();
 
 function field(names: string[]): TournamentState {
   let s = createTournament({ id: 'R', hostId: 'host', settings: defaultSettings({ name: 'Friday/Night', lateRegistration: { enabled: false, throughLevel: null } }), now: T0, seed: '01'.repeat(32), legacyRng: 7 });
@@ -14,15 +16,28 @@ describe('results CSV', () => {
   it('lists everyone with chips while running, quoting awkward names and defusing formulas', () => {
     const csv = resultsCsv(field(['Ana', 'Bo, Jr.', '=HYPERLINK("x")']));
     const lines = csv.trim().split('\r\n');
-    expect(lines[0]).toBe('Place,Player,Entries,Rebuys,Add-ons,Knockouts,Chips');
+    expect(lines[0]).toBe('Place,Player,Entries,Rebuys,Add-ons,Chips');
     expect(lines).toHaveLength(4);
     expect(csv).toContain('"Bo, Jr."');
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
-    expect(lines).toContain(',Ana,1,0,0,0,10000');
+    expect(lines).toContain(',Ana,1,0,0,10000');
   });
 
   it('names the file after the tournament and its day', () => {
     expect(resultsFileName(field(['Ana', 'Bo']))).toBe('Friday Night 2026-10-30.csv');
+  });
+
+  it('lists knockouts and bounties only in a bounty event (#524)', () => {
+    const s = field(['Ana', 'Bo']);
+    const bounty = { ...s, settings: { ...s.settings, bounty: { amount: 500, progressivePercent: 0 } } };
+    expect(resultsCsv(bounty).split('\r\n')[0]).toBe('Place,Player,Entries,Rebuys,Add-ons,Knockouts,Bounties,Chips');
+  });
+
+  it("dates files by the downloader's own calendar, not UTC (#525)", () => {
+    // Late evening: already the next day in UTC anywhere west of Greenwich.
+    const evening = new Date(2026, 11, 2, 23, 30);
+    expect(localDay(evening)).toBe('2026-12-02');
+    expect(fileStem('Friday Night · Table 1', evening)).toBe('Friday-Night-Table-1-2026-12-02');
   });
 });
 

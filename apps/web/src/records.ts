@@ -15,9 +15,15 @@ export function download(filename: string, text: string, type = 'text/plain') {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** A safe file name stem from the table name and today's date. */
-export const fileStem = (tableName: string) =>
-  `${tableName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'table'}-${new Date().toISOString().slice(0, 10)}`;
+/**
+ * The day as the person downloading sees it on their own calendar, "2026-12-02": a game played on a US evening is
+ * already tomorrow in UTC, and a file named for tomorrow reads as the wrong game (#525).
+ */
+export const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** A safe file name stem from the table name and today's date (the downloader's own date). */
+export const fileStem = (tableName: string, now = new Date()) =>
+  `${tableName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'table'}-${localDay(now)}`;
 
 const csvCell = (v: string | number) => {
   // A leading = + - @ would run as a formula in a spreadsheet.

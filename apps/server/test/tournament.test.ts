@@ -290,7 +290,8 @@ describe('tournaments on the server', () => {
     const first = rt.state.hand!.toAct;
     env.clock.advance(10_000);
     expect(rt.state.hand!.toAct).toBe(first);
-    env.clock.advance(6_000);
+    // The grace counts from when the opening deal has been drawn (#527).
+    env.clock.advance(8_000);
     expect(rt.state.hand!.phase === 'complete' || rt.state.hand!.toAct !== first).toBe(true);
     // The tournament runs its tables: not even its host pauses, stops or changes one directly.
     expect(() => rt.pause('host', true)).toThrow(/lobby/);

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import { getVariant } from '@rsdp/engine/variants';
-import type { SeatView, TableView } from '@rsdp/engine/wire';
+import { DEAL_STEP_MS, type SeatView, type TableView } from '@rsdp/engine/wire';
 import { betUnit, clock, type Fmt } from '../format';
 import { earlyHand, handKind, handStrength } from '../strength';
 import { PlayingCard } from './PlayingCard';
@@ -73,14 +73,17 @@ function ResumingIn({ at, skew }: { at: number; skew: number }) {
 function TurnLine({ turn, paused, serverNow, skew, bank, low }: { turn: { startedAt: number; deadline: number }; paused: boolean; serverNow: number; skew: number; bank: boolean; low: boolean }) {
   // Read the clock here rather than taking the table's \`now\`, which stands still while nothing ticks (a pause, a fresh turn).
   const [start] = useState(() => {
-    const ms = Math.max(0, turn.deadline - (paused ? serverNow : Date.now() + skew));
-    return { fraction: Math.min(1, ms / (turn.deadline - turn.startedAt)), ms };
+    const now = paused ? serverNow : Date.now() + skew;
+    // A hand's first turn starts once the opening deal has been drawn (#527): the line waits, full, until then.
+    const wait = Math.max(0, turn.startedAt - now);
+    const ms = Math.max(0, turn.deadline - now - wait);
+    return { fraction: Math.min(1, ms / (turn.deadline - turn.startedAt)), ms, wait };
   });
   return (
     <div className={`timer ${bank ? 'bank' : ''}`}>
       <div
         className={`timer-fill ${low ? 'low' : ''}`}
-        style={{ '--from': start.fraction, animationDuration: `${start.ms}ms`, animationPlayState: paused ? 'paused' : 'running' } as CSSProperties}
+        style={{ '--from': start.fraction, animationDuration: `${start.ms}ms`, animationDelay: `${start.wait}ms`, animationPlayState: paused ? 'paused' : 'running' } as CSSProperties}
       />
     </div>
   );
@@ -1572,7 +1575,7 @@ export function Table({
                       ]
                         .filter(Boolean)
                         .join(' ')}
-                      style={{ ...toMiddle, animationDelay: flip ? `${i * 80}ms` : hand?.street === 0 ? `${(i * n + dealOrder(seat)) * 45}ms` : '0ms' }}
+                      style={{ ...toMiddle, animationDelay: flip ? `${i * 80}ms` : hand?.street === 0 ? `${(i * n + dealOrder(seat)) * DEAL_STEP_MS}ms` : '0ms' }}
                       onClick={pickable ? () => discard!.toggle(i) : undefined}
                       title={pickable ? 'Tap to throw this card away' : undefined}
                     />
