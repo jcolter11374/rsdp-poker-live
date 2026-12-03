@@ -3517,7 +3517,8 @@ export class TableRuntime {
     // Put back for a seed that has since come in, or for a player who has gone: deal as soon as allowed.
     if (this.seedWait && s.nextHandAt !== null && ready < s.nextHandAt) {
       s.nextHandAt = Math.max(ready, now);
-      this.seedWait = false;
+      // Still waiting if another seed is due: one player's wait can end a moment before another's (#526).
+      this.seedWait = ready > (s.fair?.committedAt ?? 0) + this.fairLeadMs;
     }
     if (s.nextHandAt !== null && now >= s.nextHandAt) {
       if (now < ready) {

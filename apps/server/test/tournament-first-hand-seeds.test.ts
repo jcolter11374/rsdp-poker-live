@@ -2,7 +2,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { variants } from '@rsdp/engine/core';
 import { registerAllVariants } from '@rsdp/engine/variants';
 import { defaultSettings } from '@rsdp/tournament';
-import { FAIR_LEAD_MS, FAIR_SEED_WAIT_MS, type TableRuntime } from '../src/runtime/table';
+import { defaultSettings as tableSettings } from '@rsdp/engine/settings';
+import { FAIR_LEAD_MS, FAIR_SEED_WAIT_MS, TableRuntime } from '../src/runtime/table';
+import type { TournamentHooks } from '../src/runtime/types';
+import { FakeClock, seeded } from './fake-clock';
 import { players, setup } from './tournament-helpers';
 
 beforeAll(() => registerAllVariants(variants));
@@ -65,5 +68,38 @@ describe("a tournament table's first hand and the players' seeds", () => {
     }
     expect(rt.state.hand!.input.handNumber).toBe(2);
     expect(env.clock.now() - overAt!).toBeLessThan(FAIR_SEED_WAIT_MS);
+  });
+
+  it('players seated a moment apart: the deal still comes forward when the last seed is in', () => {
+    // On a real server the seats are filled a millisecond or two apart, so the waits end a moment apart too. The
+    // table once stopped listening for seeds as soon as the wait got any shorter, and sat out the whole 10 seconds.
+    const clock = new FakeClock();
+    // The director seats everyone as one batch, then lets the table run.
+    let busy = true;
+    const hooks: TournamentHooks = {
+      busy: () => busy,
+      gate: () => 'deal',
+      level: () => ({ gameId: 'nlhe', stakes: { smallBlind: 10, bigBlind: 20, ante: 0, anteType: 'per-player', bringIn: 0, smallBet: 0, bigBet: 0 } }),
+      handStarted: () => {},
+      handEnded: () => {},
+    };
+    const rt = TableRuntime.create({ id: 't1', hostId: 'host', settings: tableSettings('tournament') }, { clock, rng: seeded(), tournament: hooks, fairLeadMs: FAIR_LEAD_MS });
+    const ids = ['p1', 'p2', 'p3'];
+    const t0 = clock.now();
+    ids.forEach((id, seat) => {
+      rt.placePlayer({ seat, playerId: id, name: id.toUpperCase(), stack: 1000 });
+      clock.advance(1);
+    });
+    rt.state.started = true;
+    busy = false;
+    rt.poke();
+    for (const id of ids) rt.connect(id);
+    for (const id of ['p3', 'p2', 'p1']) {
+      clock.advance(10);
+      rt.addClientSeed(id, { commit: rt.nextCommit(), seed: 'abcdef0123456789' });
+    }
+    expect(rt.state.hand).toBeNull();
+    clock.advance(FAIR_LEAD_MS - (clock.now() - t0));
+    expect(seedsOf(rt)).toEqual(ids);
   });
 });
