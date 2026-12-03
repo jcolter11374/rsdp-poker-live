@@ -748,6 +748,16 @@ export const NOTE_COLORS = ['none', 'red', 'orange', 'yellow', 'green', 'blue', 
 export type NoteColor = (typeof NOTE_COLORS)[number];
 export const NOTE_MAX = 500;
 
+/**
+ * The opening deal as browsers draw it: one card at a time round the table, a card every DEAL_STEP_MS to the next
+ * seat (empty seats keep their beat), each taking DEAL_LAND_MS to land. The server holds the first turn's clock for
+ * dealMs, so nobody's time to act runs while their cards are still in the air (#527).
+ */
+export const DEAL_STEP_MS = 45;
+export const DEAL_LAND_MS = 460;
+/** How long the opening deal takes to draw: `cardsEach` cards to each of a table's `seats` seats. */
+export const dealMs = (cardsEach: number, seats: number) => (cardsEach > 0 && seats > 0 ? (cardsEach * seats - 1) * DEAL_STEP_MS + DEAL_LAND_MS : 0);
+
 /** A private note one player keeps on another. Only its owner ever receives it. */
 export interface PlayerNote {
   targetPlayerId: string;

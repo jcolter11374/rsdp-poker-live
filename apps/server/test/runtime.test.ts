@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { engine, RUNOUT_LAST_STEP_MS, RUNOUT_SETTLE_MS, RUNOUT_STEP_MS, runoutMs, variants } from '@rsdp/engine/core';
 import { defaultSettings, type TableSettings } from '@rsdp/engine/settings';
+import { dealMs } from '@rsdp/engine/wire';
 import { MIXED_GAMES, registerAllVariants } from '@rsdp/engine/variants';
 import { HOST_HANDOFF_MS, RESUME_MIN_MS, TableRuntime } from '../src/runtime/table';
 import { behind, delayedPart, tableView, type DelayedPart } from '../src/runtime/view';
@@ -25,6 +26,8 @@ function seatPlayers(rt: TableRuntime, n: number, stack = 200) {
 }
 
 const hand = (rt: TableRuntime) => rt.state.hand!;
+/** The opening deal has been drawn: the first turn's clock starts only then (#527). */
+const cardsDown = (rt: TableRuntime, clock: FakeClock) => clock.advance(Math.max(0, rt.state.turn!.startedAt - clock.now()));
 const toActId = (rt: TableRuntime) => rt.state.seats[hand(rt).toAct!]!.playerId;
 const stacks = (rt: TableRuntime) => rt.state.seats.filter(Boolean).map((s) => s!.stack);
 const total = (rt: TableRuntime) => stacks(rt).reduce((a, b) => a + b, 0);
@@ -110,6 +113,29 @@ describe('dealing and the next hand', () => {
 });
 
 describe('clocks', () => {
+  it("the first turn's clock starts once the opening deal has been drawn, and later turns start at once (#527)", () => {
+    const { rt, clock } = table((s) => {
+      s.timing.decisionSeconds = 10;
+      s.timing.timeBankSeconds = 0;
+    });
+    seatPlayers(rt, 3);
+    rt.start('host');
+    // Two cards each, dealt round a table of this many seats.
+    const deal = dealMs(2, rt.state.seats.length);
+    expect(deal).toBeGreaterThan(500);
+    const first = rt.state.turn!;
+    expect(first.startedAt - clock.now()).toBe(deal);
+    expect(first.deadline! - first.startedAt).toBe(10_000);
+    // The whole 10 seconds are still there when the cards are down.
+    const seat = hand(rt).toAct!;
+    clock.advance(deal + 9_999);
+    expect(hand(rt).toAct).toBe(seat);
+    clock.advance(1);
+    expect(hand(rt).toAct).not.toBe(seat);
+    expect(rt.state.turn!.startedAt).toBe(clock.now());
+  });
+
+
   it('the time bank kicks in after the decision clock, then the player is checked or folded', () => {
     const { rt, clock } = table((s) => {
       s.timing.decisionSeconds = 20;
@@ -117,6 +143,7 @@ describe('clocks', () => {
     });
     seatPlayers(rt, 3);
     rt.start('host');
+    cardsDown(rt, clock);
     const seat = hand(rt).toAct!;
     clock.advance(20_000);
     expect(hand(rt).toAct).toBe(seat);
@@ -133,6 +160,7 @@ describe('clocks', () => {
     });
     seatPlayers(rt, 3);
     rt.start('host');
+    cardsDown(rt, clock);
     const id = toActId(rt);
     clock.advance(30_000);
     rt.act(id, { type: 'fold' });
@@ -182,6 +210,7 @@ describe('clocks', () => {
     });
     seatPlayers(rt, 3);
     rt.start('host');
+    cardsDown(rt, clock);
     const seat = hand(rt).toAct!;
     clock.advance(10_000);
     rt.pause('host', true);
@@ -202,6 +231,7 @@ describe('clocks', () => {
     });
     seatPlayers(rt, 3);
     rt.start('host');
+    cardsDown(rt, clock);
     clock.advance(10_000);
     rt.pause('host', true);
     for (const wait of [0, 45_000, 600_000]) {
@@ -246,6 +276,7 @@ describe('clocks', () => {
     });
     seatPlayers(rt, 3);
     rt.start('host');
+    cardsDown(rt, clock);
     const id = toActId(rt);
     clock.advance(25_000);
     expect(rt.state.turn!.usingBank).toBe(true);
@@ -288,6 +319,7 @@ describe('clocks', () => {
     });
     seatPlayers(rt, 3);
     rt.start('host');
+    cardsDown(rt, clock);
     const delay = 30_000;
     const snap = () => ({ at: clock.now(), part: delayedPart(tableView(rt, '', clock.now())) });
     const shown = (feed: { at: number; part: DelayedPart }, now: number) => {

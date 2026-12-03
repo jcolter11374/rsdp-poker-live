@@ -71,6 +71,8 @@ describe('manual time bank', () => {
     expect(() => rt.useTimeBank(IDS.find((x) => x !== id)!)).toThrow(/turn/);
     rt.useTimeBank(id);
     expect(rt.state.turn?.usingBank).toBe(true);
+    // The first turn's clock starts once the opening deal has been drawn (#527).
+    clock.advance(rt.state.turn!.startedAt - clock.now());
     clock.advance(25_000);
     expect(hand(rt).toAct).toBe(seat.seat);
     rt.act(id, { type: 'call' });

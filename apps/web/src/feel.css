@@ -101,7 +101,8 @@
    ====================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   :root[data-feel~='motion'] {
-    /* Hole cards: pitched from the dealer, spinning a little, landing with a settle. */
+    /* Hole cards: pitched from the dealer, spinning a little, landing with a settle. The server holds the first turn's
+       clock for the deal (#527): keep this time in step with DEAL_LAND_MS in packages/engine/src/wire.ts. */
     .deal-hole { animation: feel-pitch 0.46s cubic-bezier(0.2, 0.7, 0.25, 1) both; }
     /* Board cards slide off the deck face down and turn over. */
     .deal-board { animation: feel-turn 0.5s cubic-bezier(0.25, 0.8, 0.3, 1) both; transform-style: preserve-3d; }
