@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "id": "2026.12.03",
+      "date": "2026-12-03",
+      "fixes": [
+        "Tournament results file (\"Download results (CSV)\"): the Knockouts column said 0 for every player unless the tournament had bounties, because knockouts are only counted where a bounty is paid. The column now appears only in bounty tournaments, as it does in the lobby.",
+        "Downloaded files (tournament results, table chat, hands, log and ledger) were named with the date in London rather than your own, so a game played in the evening in the US was dated the next day. They now use your own date."
+      ]
+    },
+    {
       "id": "2026.11.21",
       "date": "2026-11-21",
       "fixes": [
