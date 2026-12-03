@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "id": "2026.12.03",
+      "date": "2026-12-03",
+      "title": "Two fixes from a real tournament night",
+      "items": [
+        { "title": "The turn clock waits for the deal", "detail": "At the start of a hand, the first player's clock used to start the moment the hand was dealt, while the cards were still being dealt out on screen. That cost them 1 to 2 seconds of their time to act, even at a table with empty seats, because the deal leaves a beat for every seat. Now the clock waits until the last card has landed, and then the full time starts. Every other turn already had its full time. Found by a player in a tournament on 2 December." },
+        { "title": "A tournament's first hand waits for everyone's part in the shuffle", "detail": "Each hand is shuffled from a secret number of the server's plus a random number from every player's browser, so nobody, including whoever runs the site, can choose the cards alone. When a host pressed Start now, the first hand was dealt at once, before the players' browsers had reached the table and sent their numbers, so that one hand was shuffled from the server's number alone. Every later hand had everyone's. Now the first hand waits a few seconds, 10 at most, for each player to arrive, and the same goes for a player who joins late or is moved to another table. Found by replaying every hand of a 137-hand tournament after it was played; nothing else in it was wrong. \"Check this hand\" has always listed whose numbers went into a hand, and How fair dealing works explains the rest." }
+      ]
+    },
+    {
       "id": "2026.11.19",
       "date": "2026-11-19",
       "title": "A bigger table on your phone, with the chat along the bottom",

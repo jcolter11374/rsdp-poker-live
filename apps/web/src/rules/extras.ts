@@ -439,6 +439,7 @@ export const EXTRAS: ExtraGuide[] = [
     idea: 'Extra thinking time for big decisions, on top of the normal clock. You keep what you don\'t use, and it fills back up every so many hands.',
     steps: [
       `Each turn you have the normal clock: ${TIME_EX.clock} seconds by default at a cash table. Tournaments follow the event's own rules: the RSDP rules are ${rsdpClock}.`,
+      "At the start of a hand, the first player's clock starts once the cards have been dealt out on screen, so the deal doesn't use up their time.",
       'Your time bank is extra seconds you carry from hand to hand.',
       'When your normal time runs out, the bank starts by itself (unless the host turned that off, or you\'re offline or sitting out). You can also start it early with the "Time bank" button on your turn.',
       "You only spend time you use past the normal clock, rounded up to whole seconds. Starting it early and then acting in your normal time costs nothing.",

@@ -550,7 +550,15 @@ Limits, stated plainly:
   seated player's browser is connected but its seed hasn't arrived yet (a slow
   or stalled connection), the server waits for it, up to 10 seconds after the
   commitment appeared; so a player whose page stops sending seeds can slow
-  quick hands down to one every 10 seconds or so. A browser warns if a seed it never sent is listed under its name; if
+  quick hands down to one every 10 seconds or so. A tournament seats its
+  players itself (at the start, on a late entry, on a move to another table)
+  while their browsers are still on the lobby page or at their old table, so
+  the next deal at that table waits the same 10 seconds, counted from when
+  they were seated, for each such player's seed, connected yet or not. A
+  player who doesn't get there in time is dealt in without a seed, and "Check
+  this hand" says so. Until early December 2026 a tournament table's first hand
+  was dealt at once, usually before any browser had opened the table, so it
+  has no player seeds. A browser warns if a seed it never sent is listed under its name; if
   its seed was left out although sent more than 1.5 seconds before the deal
   (whatever the server answered: an honest server only turns down a seed that
   arrived after the deal); if its seed was left out of a hand dealt less than

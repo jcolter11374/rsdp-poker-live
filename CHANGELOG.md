@@ -18,6 +18,20 @@ On `main`, every entry here is live. On `develop`, the top entry may be the next
 still being filled in: its tag and GitHub release only exist once it goes live. Work that is
 merged but not live yet is also on the issues labelled [status: on develop](https://github.com/jcolter11374/rsdp-poker-live/issues?q=is%3Aissue+is%3Aopen+label%3A%22status%3A+on+develop%22).
 
+## [2026.12.03] - 2026-12-03
+
+_Two fixes from a real tournament night_
+
+### New
+
+- **The turn clock waits for the deal.** At the start of a hand, the first player's clock used to start the moment the hand was dealt, while the cards were still being dealt out on screen. That cost them 1 to 2 seconds of their time to act, even at a table with empty seats, because the deal leaves a beat for every seat. Now the clock waits until the last card has landed, and then the full time starts. Every other turn already had its full time. Found by a player in a tournament on 2 December.
+- **A tournament's first hand waits for everyone's part in the shuffle.** Each hand is shuffled from a secret number of the server's plus a random number from every player's browser, so nobody, including whoever runs the site, can choose the cards alone. When a host pressed Start now, the first hand was dealt at once, before the players' browsers had reached the table and sent their numbers, so that one hand was shuffled from the server's number alone. Every later hand had everyone's. Now the first hand waits a few seconds, 10 at most, for each player to arrive, and the same goes for a player who joins late or is moved to another table. Found by replaying every hand of a 137-hand tournament after it was played; nothing else in it was wrong. "Check this hand" has always listed whose numbers went into a hand, and How fair dealing works explains the rest.
+
+### Fixed and changed
+
+- Tournament results file ("Download results (CSV)"): the Knockouts column said 0 for every player unless the tournament had bounties, because knockouts are only counted where a bounty is paid. The column now appears only in bounty tournaments, as it does in the lobby.
+- Downloaded files (tournament results, table chat, hands, log and ledger) were named with the date in London rather than your own, so a game played in the evening in the US was dated the next day. They now use your own date.
+
 ## [2026.11.21] - 2026-11-21
 
 ### Fixed and changed
@@ -852,6 +866,7 @@ _RSDP Poker Live! is live_
 - The "Connection lost" banner no longer sticks on slow phones.
 - Add-ons and recurring tournaments carry on after a server restart.
 
+[2026.12.03]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.03
 [2026.11.21]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.11.21
 [2026.11.19]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.11.19
 [2026.11.17.4]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.11.17.4
