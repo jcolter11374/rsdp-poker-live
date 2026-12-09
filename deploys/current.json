@@ -1,30 +1,30 @@
 {
-  "checked": "2026-12-08T20:29:30.428Z",
+  "checked": "2026-12-09T05:48:55.946Z",
   "machines": [
     {
       "id": "8e3145c7e00e38",
       "state": "started",
       "image": "registry.fly.io/rsdp-poker-live@sha256:bbaa34ffefbf53b3cb66678297c11ff60e7226873e976514a315b5264bc835ea",
       "digest": "sha256:bbaa34ffefbf53b3cb66678297c11ff60e7226873e976514a315b5264bc835ea",
-      "lastStart": "2026-12-03T06:22:35.992Z",
+      "lastStart": "2026-12-09T00:16:35.717Z",
       "starts": [
         {
           "type": "launch",
           "status": "pending",
-          "at": "2026-12-03T06:22:28.954Z"
+          "at": "2026-12-09T00:16:30.599Z"
         },
         {
           "type": "launch",
           "status": "created",
-          "at": "2026-12-03T06:22:28.976Z"
+          "at": "2026-12-09T00:16:30.754Z"
         },
         {
           "type": "start",
           "status": "started",
-          "at": "2026-12-03T06:22:35.992Z"
+          "at": "2026-12-09T00:16:35.717Z"
         }
       ],
-      "settings": "318a0bfd9683f028",
+      "settings": "9067fb2507febbdb",
       "signed": {
         "commit": "91d574360a186e745ac6ed03ed3f54dc661541ad",
         "ref": "refs/heads/main",
@@ -54,7 +54,9 @@
     "commit": "91d574360a186e745ac6ed03ed3f54dc661541ad",
     "image": "registry.fly.io/rsdp-poker-live@sha256:bbaa34ffefbf53b3cb66678297c11ff60e7226873e976514a315b5264bc835ea",
     "machine": "8e3145c7e00e38",
-    "startedAt": "2026-12-03T06:22:43.736Z"
+    "startedAt": "2026-12-09T00:16:43.981Z"
   },
-  "problems": []
+  "problems": [
+    "Machine 8e3145c7e00e38's settings changed without a new image."
+  ]
 }
