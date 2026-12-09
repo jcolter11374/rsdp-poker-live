@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-09T05:48:55.946Z",
+  "checked": "2026-12-09T21:02:18.530Z",
   "machines": [
     {
       "id": "8e3145c7e00e38",
@@ -56,7 +56,5 @@
     "machine": "8e3145c7e00e38",
     "startedAt": "2026-12-09T00:16:43.981Z"
   },
-  "problems": [
-    "Machine 8e3145c7e00e38's settings changed without a new image."
-  ]
+  "problems": []
 }
