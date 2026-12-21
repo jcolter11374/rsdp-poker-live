@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-03",
+  "lastUpdated": "2026-12-21",
   "intro": "What's live, what's coming next, and what's further out. Everything here is free for everyone at the table, with no paid tiers.",
   "sections": [
     {
@@ -29,7 +29,7 @@
         { "title": "Fair dealing you can check", "detail": "Every deck is sealed before the deal and mixed with a seed from each player's browser, and your browser warns you if a sealed deck is swapped without being dealt. Press \"Check this hand\" in the replayer to verify any hand, and read how it works on the Fairness page." },
         { "title": "Checking John", "detail": "Every hand, buy-in, cash-out and admin action goes into a public record, each entry locked to the one before, and GitHub keeps copies. GitHub builds each release from the public code and checks, after each release and every few hours, that the live site runs that build. The Checking John page shows what it found and what these checks can't catch." },
         { "title": "A friendly error page", "detail": "If something breaks, you get a page with a Reload button instead of a blank screen. The site notes the error, but not who you are, so it can be fixed." },
-        { "title": "Safety work behind the scenes", "detail": "Security updates to two of the libraries the site is built on, and a practice run of each update on test data before it goes live." },
+        { "title": "Safety work behind the scenes", "detail": "Security updates to the libraries the site is built on, and a practice run of each update on test data before it goes live." },
         { "title": "Optional accounts", "detail": "Sign in with a username and password, or with Google, so your name, picture, notes and history follow you to every device. Guests can still play without one." },
         { "title": "About, Privacy, Terms and Credits", "detail": "About is a quick introduction for new friends. Privacy says what the site keeps about you and how to delete it, Terms of use says the site is free and comes as it is, and Credits lists the free software it's built on. The site's own code is open source too." },
         { "title": "Roadmap, suggestions and What's new", "detail": "This page: send your ideas and follow them in the suggestion log. What's new lists what each release added, and the Changelog lists the small fixes." },
