@@ -32,7 +32,7 @@ jobs:
           docker run -d --name copy -p 3001:8080 -v rsdp-copy:/data rsdp-poker
           for i in $(seq 1 60); do curl -sf localhost:3001/api/health && break; sleep 1; done
           curl -sf localhost:3001/api/version
-          docker exec copy sh -c 'for p in ws engine.io engine.io-client socket.io-adapter; do grep -m1 "\"version\"" node_modules/$p/package.json; done'
+          docker exec copy sh -c 'for p in ws engine.io socket.io-adapter; do grep -m1 "\"version\"" /app/node_modules/$p/package.json; done'
       - run: node e2e/playtest/${{ matrix.script }}.mjs
         env:
           BASE_URL: http://localhost:3001
