@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "id": "2026.12.21",
+      "date": "2026-12-21",
+      "fixes": [
+        "Security: updated the libraries that keep your browser connected to the table. The old versions had published flaws that could have let someone overload the site and take it down. Nothing about the games changes."
+      ]
+    },
+    {
       "id": "2026.12.03",
       "date": "2026-12-03",
       "fixes": [
