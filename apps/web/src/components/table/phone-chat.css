@@ -17,15 +17,15 @@
 /* The time bank and the coach's Tip button float over the table's bottom corners, clear of the bar: Tip on the left and
    the time bank on the right, so your hand's name under your nameplate shows whole between them (#533). The row lets
    taps between them through to the table. */
-.portrait.slim .bar-head { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 6px); z-index: 5; justify-content: flex-end; min-height: 0; gap: 6px; pointer-events: none; }
+.portrait.slim .bar-head { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 6px); z-index: 6; justify-content: flex-end; min-height: 0; gap: 6px; pointer-events: none; }
 .portrait.slim .bar-head > * { pointer-events: auto; }
 .portrait.slim .bar-head .play-tip-button { margin-right: auto; }
 .portrait.slim .bar-head .time-bank, .portrait.slim .bar-head .play-tip-button { position: static; translate: none; padding: 5px 10px; background: var(--panel); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
-/* Narrow phones have less room for the time bank beside a long hand name ("Three of a Kind · 8-7"). */
-@media (max-width: 374px) { .portrait.slim .bar-head .time-bank { padding: 5px 6px; } }
-@media (max-width: 359px) { .portrait.slim .bar-head .time-bank { padding: 5px 4px; font-size: 0.68rem; line-height: 1.4; } }
-/* Over the time bank and Tip (z-index 5): what went wrong matters more than either for the moment it shows. */
-.portrait.slim .action-bar > :is(.error, .sending-note) { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; z-index: 7; width: max-content; max-width: calc(100% - 16px); padding: 4px 12px; border-radius: 10px; background: var(--panel); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); font-size: 0.82rem; line-height: 1.25; }
+/* Narrow phones have less room beside a long hand name ("Three of a Kind · 8-7"), so the time bank takes two lines. */
+@media (max-width: 389px) { .portrait.slim .bar-head .time-bank { box-sizing: border-box; width: 6.5em; padding: 3px 0; border-radius: 12px; font-size: 0.72rem; line-height: 1.2; } }
+/* Over the time bank and Tip (z-index 6): what went wrong matters more than either for the moment it shows. Taps still
+   reach the buttons under it. */
+.portrait.slim .action-bar > :is(.error, .sending-note) { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; z-index: 7; pointer-events: none; width: max-content; max-width: calc(100% - 16px); padding: 4px 12px; border-radius: 10px; background: var(--panel); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); font-size: 0.82rem; line-height: 1.25; }
 /* A turn that comes with a line of words (throwing cards away, run it twice): the words sit beside its two buttons. */
 .portrait.slim .action-bar:has(.prompt) { flex-direction: row; align-items: center; gap: 8px; }
 .portrait.slim .action-bar .prompt { flex: 1 1 0; min-width: 0; text-align: left; font-size: 0.8rem; line-height: 1.2; }
@@ -36,7 +36,6 @@
 .portrait.slim .action-bar > :is(.play-tip-slot:has(.play-tip), .play-tip) { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 5; min-height: 0 !important; padding: 8px 10px 42px; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.45); }
 .portrait.slim .play-tip-slot .play-tip { margin: 0; }
 .portrait.slim .play-tip-basis > span { display: none; }
-.portrait.slim .bar-head { z-index: 6; }
 /* Notes about you (sitting out, a request waiting, the game stopping) float over the foot of the table. */
 .portrait.slim .dock-notes { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 5; gap: 4px; }
 .portrait.slim .dock-notes .banner { margin: 0 8px; padding: 5px 10px; border-radius: 10px; font-size: 0.8rem; line-height: 1.25; text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }

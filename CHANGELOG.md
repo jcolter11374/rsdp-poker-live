@@ -22,7 +22,8 @@ merged but not live yet is also on the issues labelled [status: on develop](http
 
 ### Fixed and changed
 
-- Practice tables on a phone: the coach's Tip button covered the end of your hand's name in games where you hold more than two cards, such as Stud. Tip now sits in the table's bottom left corner, with the time bank in the bottom right. On the narrowest phones the time bank is also slightly smaller.
+- Practice tables on a phone: the coach's Tip button covered the end of your hand's name in games where you hold more than two cards, such as Stud. Tip now sits in the table's bottom left corner, with the time bank in the bottom right. On narrow phones, at any table, the time bank button now takes two short lines, so it stays off long hand names too.
+- Turning a phone while a table was still loading could leave it with the computer layout. It now gets the phone layout.
 
 ## [2026.12.21] - 2026-12-21
 

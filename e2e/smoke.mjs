@@ -944,13 +944,12 @@ try {
     // In games with more than two cards your hand's name sits under your nameplate, where the Tip button once covered its
     // end (#533). At each phone size, neither button touches it, whatever the high hand. A hi-lo
     // name is longer: there the time bank may touch the edge of its tab, but not its words.
-    const p = await open('phone tip');
+    const p = await open('phone tip', { width: 390, height: 844 });
     await p.goto(BASE);
     await p.fill('input[required]', 'Tia');
     await p.selectOption('label:has-text("Game") select', 'stud');
     await p.click('button:has-text("Practice with bots")');
     await p.waitForURL(/\/t\//);
-    await p.setViewportSize({ width: 390, height: 844 });
     await p.locator('.action-bar.my-turn .play-tip-button').waitFor({ timeout: 60_000 });
     for (const [width, height] of [[390, 844], [375, 667], [360, 640], [344, 882], [320, 568]]) {
       await p.setViewportSize({ width, height });
