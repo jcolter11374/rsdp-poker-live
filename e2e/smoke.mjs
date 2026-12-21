@@ -940,6 +940,48 @@ try {
     await stopGame(host, [host, guest]);
   });
 
+  await step("phone: the Tip and time bank buttons keep off your hand's name", async () => {
+    // In games with more than two cards your hand's name sits under your nameplate, where the Tip button once covered its
+    // end (#533). At each phone size, neither button touches it, whatever the high hand. A hi-lo
+    // name is longer: there the time bank may touch the edge of its tab, but not its words.
+    const p = await open('phone tip');
+    await p.goto(BASE);
+    await p.fill('input[required]', 'Tia');
+    await p.selectOption('label:has-text("Game") select', 'stud');
+    await p.click('button:has-text("Practice with bots")');
+    await p.waitForURL(/\/t\//);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.locator('.action-bar.my-turn .play-tip-button').waitFor({ timeout: 60_000 });
+    for (const [width, height] of [[390, 844], [375, 667], [360, 640], [344, 882], [320, 568]]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForTimeout(800);
+      const problems = await p.evaluate(() => {
+        const tag = document.querySelector('.seat.me .hand-tag');
+        const buttons = [...document.querySelectorAll('.bar-head .play-tip-button, .bar-head .time-bank')];
+        if (!tag || buttons.length !== 2) return [`found ${tag ? 'the' : 'no'} hand name and ${buttons.length} of 2 buttons`];
+        const was = tag.textContent;
+        const found = [];
+        for (const name of [was, 'Three of a Kind', 'Straight Flush', 'Three of a Kind · 8-7']) {
+          tag.textContent = name;
+          const words = document.createRange();
+          words.selectNodeContents(tag);
+          const a = (name.includes('8-7') ? words : tag).getBoundingClientRect();
+          for (const b of buttons) {
+            const r = b.getBoundingClientRect();
+            if (Math.min(a.right, r.right) - Math.max(a.left, r.left) > 0 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 0) found.push(`"${b.innerText.trim()}" covers part of "${name}"`);
+          }
+        }
+        tag.textContent = was;
+        return found;
+      });
+      if (problems.length) throw new Error(`at ${width}x${height}: ${problems.join(', ')}`);
+    }
+    // Stop game is in the side panel on a computer; on a phone it's in the menu.
+    await p.setViewportSize({ width: 1280, height: 860 });
+    await stopGame(p, [p]);
+    await p.close();
+  });
+
   await step("phone: other players' cards keep off their neighbours' names and stacks", async () => {
     // On a phone, the row of cards above a player's nameplate once covered the next player's name and stack, most of all at
     // full Omaha tables, in the top corners (#318). A full 9-seat Omaha table, four cards each: at each phone size, no row

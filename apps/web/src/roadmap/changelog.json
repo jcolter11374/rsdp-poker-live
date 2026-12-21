@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "id": "2026.12.21.2",
+      "date": "2026-12-21",
+      "fixes": [
+        "Practice tables on a phone: the coach's Tip button covered the end of your hand's name in games where you hold more than two cards, such as Stud. Tip now sits in the table's bottom left corner, with the time bank in the bottom right. On the narrowest phones the time bank is also slightly smaller."
+      ]
+    },
+    {
       "id": "2026.12.21",
       "date": "2026-12-21",
       "fixes": [
