@@ -61,7 +61,8 @@ describe('game-night recap', { timeout: 30_000 }, () => {
   });
 
   it('counts errors, tells a clean restart from a crash, finds late tournaments, and reads no chat', async () => {
-    const t0 = Date.parse('2026-11-04T23:00:00Z');
+    // Two days ago, not a fixed date: the server deletes log lines older than OPS_KEEP_DAYS as it starts.
+    const t0 = Math.floor(Date.now() / 60_000) * 60_000 - 2 * 86_400_000;
     const at = (min: number) => new Date(t0 + min * 60_000);
     await db.execute(sql`insert into players (id) values ('p1')`);
     await db.execute(sql`insert into tables (id, owner_player_id, settings, mode) values ('cash1', 'p1', '{}', 'cash'), ('tn1:t1', 'p1', '{}', 'tournament')`);
