@@ -817,6 +817,10 @@ interface Flight {
 }
 
 let flightId = 0;
+/** How long a flight takes: keep in step with `.chip-flight` in feel.css. */
+const FLIGHT_MS = 550;
+/** When the pot sets off for the winners: after the last bets have landed in it, or almost at once when there were none. */
+const awardDelay = (sweeps: boolean) => (sweeps ? FLIGHT_MS + 50 : 100);
 
 export function Table({
   view,
@@ -1241,11 +1245,12 @@ export function Table({
   const flightTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
   useEffect(() => () => flightTimers.current.forEach(clearTimeout), []);
   // Chips fly to the pot pill itself, not the middle of the board, so they land on it rather than on the cards.
-  // The pill is gone once the hand is over, so its spot is kept from the last time it was on screen.
+  // Once the hand is over the pill is gone and the board has moved up into its room, so the pill's old spot is on a
+  // card (#536): the pot is then where the winners' lines are, or failing those the line that counts to the next hand.
   const potSpot = useRef<Point | null>(null);
   useLayoutEffect(() => {
     const el = felt.current;
-    const pot = el?.querySelector<HTMLElement>('.board .pot-row .pot');
+    const pot = el?.querySelector<HTMLElement>('.board .pot-row .pot') ?? el?.querySelector<HTMLElement>('.board .results') ?? el?.querySelector<HTMLElement>('.board .next-hand');
     if (!el || !pot) return;
     const f = el.getBoundingClientRect();
     const r = pot.getBoundingClientRect();
@@ -1267,8 +1272,10 @@ export function Table({
       if (amount > 0) next.push({ id: ++flightId, from: g.betPoint(seat), to: pot, delay: 0, kind: 'sweep' });
     });
     if (done) {
+      // The pot leaves for the winners once the last bets are in it, not while they are still on their way (#536).
+      const delay = awardDelay(next.length > 0);
       const winners = [...new Set(hand.awards.map((a) => a.seat))];
-      for (const seat of winners) next.push({ id: ++flightId, from: pot, to: g.seatPoint(seat), delay: next.length ? 350 : 100, kind: 'award' });
+      for (const seat of winners) next.push({ id: ++flightId, from: pot, to: g.seatPoint(seat), delay, kind: 'award' });
     }
     if (!next.length) return;
     setFlights((f) => [...f, ...next]);
@@ -1283,8 +1290,11 @@ export function Table({
     lastBets.current = view.seats.map((s) => s?.bet ?? 0);
   }, [view]);
 
+  // A winner's stack counts up when the pot reaches them, not before it has left the middle (#536). In the render that
+  // first shows the result, lastBets still holds the round that just ended, which says whether bets are swept in first.
+  const winLandsMs = awardDelay(lastBets.current.some((x) => x > 0)) + FLIGHT_MS;
   // The pile in the pot pill grows when the swept bets land on it, not as they leave the seats.
-  const potPile = useLanded(hand?.pots[0]?.amount ?? 0, 550);
+  const potPile = useLanded(hand?.pots[0]?.amount ?? 0, FLIGHT_MS);
   const bets = view.seats.reduce((s, x) => s + (x?.bet ?? 0), 0);
   const runs = hand?.boards ?? [];
   const multiRun = runs.length > 1;
@@ -1608,7 +1618,7 @@ export function Table({
                   {/* The bot's own short name comes first, so a long owner name is what gets cut short. */}
                   {s.bot && <span className="bot-owner">· {botPlateLabel(s.bot)}</span>}
                 </div>
-                <div className="stack">{outMark ? <span className="out-mark">{outMark}</span> : s.allIn ? 'ALL IN' : <CountUp value={s.stack} fmt={fmt} />}</div>
+                <div className="stack">{outMark ? <span className="out-mark">{outMark}</span> : s.allIn ? 'ALL IN' : <CountUp value={s.stack} fmt={fmt} waitMs={won ? winLandsMs : 0} />}</div>
                 {badge?.kind === 'info' && !outMark && <div className="status">{badge.text}</div>}
                 {s.lastAction && live && <div className={`last-action a-${s.lastAction.split(' ')[0].toLowerCase()}`}>{s.lastAction}</div>}
                 {!shownLine &&

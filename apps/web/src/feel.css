@@ -119,6 +119,7 @@
     .flip-in { animation: feel-flip 0.42s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
     /* Bets are tossed: a little lift in the middle of the throw. */
     .bet { animation: feel-toss 0.38s cubic-bezier(0.25, 0.8, 0.35, 1) both; }
+    /* Keep this time in step with FLIGHT_MS in components/Table.tsx. */
     .chip-flight { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
     .chip-flight .chip { animation: feel-chip-scatter 0.55s ease-out both; }
     .chip-flight .chip:nth-child(2) { animation-delay: 40ms; }
