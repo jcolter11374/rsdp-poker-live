@@ -491,11 +491,15 @@ button.danger { background: #3a2323; border-color: #5a3030; }
 .seat .hole.mucked { transform: translate(var(--dx), var(--dy)) scale(0.5); opacity: 0; }
 .bet { animation: bet-in 0.3s ease-out both; }
 @keyframes bet-in { from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0.4; } to { transform: translate(-50%, -50%); opacity: 1; } }
+/* A flight is one animation: the chips stay solid until they are nearly there, then are gone as they land. Left faint
+   after landing they sat on the pot until the flight was cleared away, and a second animation for a winner's chips took
+   this one's delay and length and faded them out on the way (#536). */
 .chip-flight { position: absolute; transform: translate(-50%, -50%); display: flex; gap: 1px; z-index: 5; pointer-events: none; animation: chip-fly 0.5s ease-in-out both; }
-.chip-flight.award { animation: chip-fly 0.6s ease-in-out both, fade-out 0.3s 0.9s both; }
+/* A winner's chips wait for the bets to land first: unseen until they set off, so they don't sit on the winner's line. */
+.chip-flight.award { animation-name: chip-fly-award; }
 .chip-flight.award .chip { --chip: var(--good); }
-@keyframes chip-fly { from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 1; } 85% { opacity: 1; } to { transform: translate(-50%, -50%); opacity: 0.2; } }
-@keyframes fade-out { to { opacity: 0; } }
+@keyframes chip-fly-award { from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } to { transform: translate(-50%, -50%); opacity: 0; } }
+@keyframes chip-fly { from { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))); opacity: 1; } 85% { opacity: 1; } to { transform: translate(-50%, -50%); opacity: 0; } }
 .seat.winner .nameplate { animation: winner-pulse 1s ease-in-out 4; }
 @keyframes winner-pulse { 50% { box-shadow: 0 0 22px 4px var(--good); } }
 .seat.acting .nameplate { animation: acting-pulse 1.6s ease-in-out infinite; }

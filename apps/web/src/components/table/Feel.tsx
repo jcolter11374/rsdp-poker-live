@@ -3,7 +3,19 @@ import type { Fmt } from '../../format';
 import { tableMotion } from '../../prefs';
 
 /** A number that runs up (or down) to its new value instead of jumping, like a stack being counted. */
-export function CountUp({ value, fmt, upMs = 900 }: { value: number; fmt: Fmt; /** How long a rise takes to count. */ upMs?: number }) {
+export function CountUp({
+  value,
+  fmt,
+  upMs = 900,
+  waitMs = 0,
+}: {
+  value: number;
+  fmt: Fmt;
+  /** How long a rise takes to count. */
+  upMs?: number;
+  /** How long a rise holds the old number first: the time chips on their way here take to land. */
+  waitMs?: number;
+}) {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   const [dir, setDir] = useState<'' | 'up' | 'down'>('');
@@ -17,7 +29,6 @@ export function CountUp({ value, fmt, upMs = 900 }: { value: number; fmt: Fmt; /
     }
     // Winnings count up slowly enough to watch; chips going out tick down quickly.
     const ms = value > start ? upMs : 320;
-    setDir(value > start ? 'up' : 'down');
     // The clock starts on the first frame: a frame's time can be from just before this effect ran,
     // and counting from performance.now() would make the first step run backwards for a moment.
     let t0 = -1;
@@ -32,8 +43,14 @@ export function CountUp({ value, fmt, upMs = 900 }: { value: number; fmt: Fmt; /
       if (k < 1) raf = requestAnimationFrame(step);
       else setDir('');
     };
-    raf = requestAnimationFrame(step);
+    const begin = () => {
+      setDir(value > start ? 'up' : 'down');
+      raf = requestAnimationFrame(step);
+    };
+    const wait = value > start && waitMs > 0 ? setTimeout(begin, waitMs) : null;
+    if (wait === null) begin();
     return () => {
+      if (wait !== null) clearTimeout(wait);
       cancelAnimationFrame(raf);
       setDir('');
     };

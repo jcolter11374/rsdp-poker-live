@@ -119,10 +119,13 @@
     .flip-in { animation: feel-flip 0.42s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
     /* Bets are tossed: a little lift in the middle of the throw. */
     .bet { animation: feel-toss 0.38s cubic-bezier(0.25, 0.8, 0.35, 1) both; }
+    /* Keep this time in step with FLIGHT_MS in components/Table.tsx. */
     .chip-flight { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
     .chip-flight .chip { animation: feel-chip-scatter 0.55s ease-out both; }
     .chip-flight .chip:nth-child(2) { animation-delay: 40ms; }
     .chip-flight .chip:nth-child(3) { animation-delay: 80ms; }
+    /* A winner's chips wait for the bets to land: their lift waits with them. */
+    .chip-flight.award .chip:nth-child(n) { animation-delay: inherit; }
     /* Stacks and the pot count. */
     .count-up { color: var(--good); }
     .pot .count-up { color: #fff; }
