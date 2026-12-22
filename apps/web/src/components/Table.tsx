@@ -1618,7 +1618,20 @@ export function Table({
                   {/* The bot's own short name comes first, so a long owner name is what gets cut short. */}
                   {s.bot && <span className="bot-owner">· {botPlateLabel(s.bot)}</span>}
                 </div>
-                <div className="stack">{outMark ? <span className="out-mark">{outMark}</span> : s.allIn ? 'ALL IN' : <CountUp value={s.stack} fmt={fmt} waitMs={won ? winLandsMs : 0} />}</div>
+                <div className="stack">
+                  {outMark ? (
+                    <span className="out-mark">{outMark}</span>
+                  ) : (
+                    <>
+                      {s.allIn && 'ALL IN'}
+                      {/* Kept while "ALL IN" shows in its place, so an all-in winner's stack counts up from nothing when
+                          the pot arrives: a count that only appeared at the result would start at the full amount (#536). */}
+                      <span hidden={s.allIn}>
+                        <CountUp value={s.stack} fmt={fmt} waitMs={won ? winLandsMs : 0} />
+                      </span>
+                    </>
+                  )}
+                </div>
                 {badge?.kind === 'info' && !outMark && <div className="status">{badge.text}</div>}
                 {s.lastAction && live && <div className={`last-action a-${s.lastAction.split(' ')[0].toLowerCase()}`}>{s.lastAction}</div>}
                 {!shownLine &&

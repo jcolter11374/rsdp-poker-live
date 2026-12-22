@@ -124,6 +124,8 @@
     .chip-flight .chip { animation: feel-chip-scatter 0.55s ease-out both; }
     .chip-flight .chip:nth-child(2) { animation-delay: 40ms; }
     .chip-flight .chip:nth-child(3) { animation-delay: 80ms; }
+    /* A winner's chips wait for the bets to land: their lift waits with them. */
+    .chip-flight.award .chip:nth-child(n) { animation-delay: inherit; }
     /* Stacks and the pot count. */
     .count-up { color: var(--good); }
     .pot .count-up { color: #fff; }
