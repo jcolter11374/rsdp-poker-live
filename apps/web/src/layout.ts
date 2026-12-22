@@ -7,6 +7,7 @@ export function usePortrait() {
   useEffect(() => {
     const mq = matchMedia(query);
     const onChange = () => setPortrait(mq.matches);
+    onChange(); // the window may have changed since the first render, before anything was listening
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
@@ -23,6 +24,7 @@ export function useMinWidth(px: number) {
   useEffect(() => {
     const mq = matchMedia(query);
     const onChange = () => setMatch(mq.matches);
+    onChange(); // the window may have changed since the first render, before anything was listening
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, [query]);
@@ -44,6 +46,7 @@ export function useSlim(portrait: boolean) {
   useEffect(() => {
     const mq = matchMedia(query);
     const onChange = () => setLow(mq.matches);
+    onChange();
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
