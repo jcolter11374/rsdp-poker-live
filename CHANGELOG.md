@@ -22,6 +22,8 @@ merged but not live yet is also on the issues labelled [status: on develop](http
 
 ### Fixed and changed
 
+- Practice tables on a phone: the coach's Tip button covered the end of your hand's name in games where you hold more than two cards, such as Stud. Tip now sits in the table's bottom left corner, with the time bank in the bottom right. On narrow phones, at any table, the time bank button now takes two short lines, so it stays off long hand names too.
+- Turning a phone while a table was still loading could leave it with the computer layout. It now gets the phone layout.
 - Chips moving on the table: at the end of a hand the last bets landed on the middle card of the board instead of the pot, and the chips sent to the winner faded away before they got there. After every betting round, faint chips were left sitting on the word "Pot" for a moment. Now bets land where the pot is and are gone as they land, the pot sets off for the winner once the last bets are in, and the winner's stack counts up when the chips arrive, not before.
 
 ## [2026.12.21] - 2026-12-21
