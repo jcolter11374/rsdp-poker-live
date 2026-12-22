@@ -18,6 +18,13 @@ On `main`, every entry here is live. On `develop`, the top entry may be the next
 still being filled in: its tag and GitHub release only exist once it goes live. Work that is
 merged but not live yet is also on the issues labelled [status: on develop](https://github.com/jcolter11374/rsdp-poker-live/issues?q=is%3Aissue+is%3Aopen+label%3A%22status%3A+on+develop%22).
 
+## [2026.12.22] - 2026-12-22
+
+### Fixed and changed
+
+- Practice tables on a phone: the coach's Tip button covered the end of your hand's name in games where you hold more than two cards, such as Stud. Tip now sits in the table's bottom left corner, with the time bank in the bottom right. On narrow phones, at any table, the time bank button now takes two short lines, so it stays off long hand names too.
+- Turning a phone while a table was still loading could leave it with the computer layout. It now gets the phone layout.
+
 ## [2026.12.21] - 2026-12-21
 
 ### Fixed and changed
@@ -872,6 +879,7 @@ _RSDP Poker Live! is live_
 - The "Connection lost" banner no longer sticks on slow phones.
 - Add-ons and recurring tournaments carry on after a server restart.
 
+[2026.12.22]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.22
 [2026.12.21]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.21
 [2026.12.03]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.03
 [2026.11.21]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.11.21
