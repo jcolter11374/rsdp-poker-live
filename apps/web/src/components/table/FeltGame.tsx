@@ -32,11 +32,22 @@ function FromClock({ tournamentId }: { tournamentId: string }) {
   return game ? <Lettering game={game} /> : null;
 }
 
-/** Hidden from screen readers: the top bar and the announcer already say the game. */
+/** Hidden from screen readers: the top bar and the announcer already say the game. MOCK-UP: three styles, picked by html[data-fg]. */
 function Lettering({ game }: { game: { gameId: string; betting?: BettingKind } }) {
+  const name = gameHeading(game.gameId, game.betting);
+  const w = Math.max(200, name.length * 21 + 50);
+  const dip = Math.min(26, w / 16);
   return (
     <div className="felt-game" aria-hidden="true">
-      {gameHeading(game.gameId, game.betting)}
+      <span className="fg-text">{name}</span>
+      <svg className="fg-arc" viewBox={`0 0 ${w} 52`} style={{ width: w }}>
+        <path id={`fg-arc-${w}`} d={`M 8 ${24 + dip} Q ${w / 2} ${24 - dip} ${w - 8} ${24 + dip}`} fill="none" />
+        <text>
+          <textPath href={`#fg-arc-${w}`} startOffset="50%" textAnchor="middle">
+            {name.toUpperCase()}
+          </textPath>
+        </text>
+      </svg>
     </div>
   );
 }
