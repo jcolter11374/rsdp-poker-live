@@ -38,7 +38,7 @@ function Lettering({ game }: { game: { gameId: string; betting?: BettingKind } }
   const w = Math.max(200, name.length * 21 + 50);
   const dip = Math.min(26, w / 16);
   return (
-    <div className="felt-game" aria-hidden="true">
+    <div className="felt-game" aria-hidden="true" data-g={/^(stud|razz)/.test(game.gameId) ? 'stud' : /^(td27|badugi)/.test(game.gameId) ? 'draw' : game.gameId === 'nlhe' ? 'holdem' : 'omaha'}>
       <span className="fg-text">{name}</span>
       <svg className="fg-arc" viewBox={`0 0 ${w} 52`} style={{ width: w }}>
         <path id={`fg-arc-${w}`} d={`M 8 ${24 + dip} Q ${w / 2} ${24 - dip} ${w - 8} ${24 + dip}`} fill="none" />
