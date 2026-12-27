@@ -13,6 +13,7 @@ import { FOUR_CARD_GAMES, LONG_HAND_GAMES, dealableGames, layoutOf } from '../ta
 import { baseChip, CHIP_SET, ChipStacks, DOLLAR_CHIPS } from './table/Chips';
 import { feltStyle, usePrefs } from '../prefs';
 import { CountUp, FeltEmblem, useLanded } from './table/Feel';
+import { FeltGame } from './table/FeltGame';
 import { botOwnerLabel, botPlateLabel } from './table/BotLevels';
 import { heldCards, sharedWithFirstRun } from '../runout';
 
@@ -1382,6 +1383,7 @@ export function Table({
       <FeltEmblem />
       <div className={`board${multiRun || multiBoard ? ' multi' : ''}`} style={boardShift ? { translate: `0 ${Math.round(boardShift)}px` } : undefined}>
         <div className="board-stack" ref={stack} style={boardFit < 1 ? { scale: String(boardFit) } : undefined}>
+        <FeltGame view={view} />
         {runs.map((run, r) =>
           run.map((cards, b) => {
             // Run it twice: the second run's first cards are the first run's, carried down as the board splits, not dealt again (#372).

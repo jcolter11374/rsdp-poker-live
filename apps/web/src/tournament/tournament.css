@@ -272,3 +272,5 @@ p.tn-chat-tools { display: flex; margin: 0; font-size: 0.8rem; }
 .tn-saved-list h3 { margin: 0 0 2px; }
 .tn-saved-save input { flex: 1; min-width: 0; }
 .tn-saved-save > button { flex: 0 0 auto; }
+
+.tn-corner-game { font-family: 'Barlow Condensed', 'Inter Variable', sans-serif; font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-2); }

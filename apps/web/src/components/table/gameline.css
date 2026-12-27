@@ -30,3 +30,10 @@
 .table-page.wide .game-line .game-now { font-size: 1.3rem; }
 .table-page.wide .game-line .game-chip { font-size: 0.95rem; padding: 3px 12px; }
 .table-page.wide .game-line .game-more { font-size: 0.9rem; }
+
+/* The game, lettered on the felt (#542), just over the pot and the board, where players look. It is paint on the
+   cloth: it takes no room in the column (so the pot and the board sit where they always have) and chips lie over it. */
+.board-stack { position: relative; }
+.felt-game { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; width: max-content; max-width: 440px; font-family: 'Barlow Condensed', 'Inter Variable', sans-serif; font-size: 1.9rem; font-weight: 700; line-height: 1; letter-spacing: 0.09em; text-transform: uppercase; text-align: center; text-wrap: balance; color: rgba(255, 255, 255, 0.7); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); pointer-events: none; }
+.felt.grown .felt-game { font-size: calc(1.9rem * max(1, min(var(--k), 1.4))); max-width: 640px; }
+.felt.compact .felt-game { bottom: calc(100% + 7px); max-width: 150px; font-size: 1.15rem; letter-spacing: 0.06em; }

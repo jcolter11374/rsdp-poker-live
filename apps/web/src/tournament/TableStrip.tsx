@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { playerOptions, standings, summarize, tableAddress, type Command } from '@rsdp/tournament';
 import { tournamentClient } from './client';
 import { blinds, chips, countdown, ordinal } from './format';
+import { levelGameNow } from './gameClock';
+import { gameHeading } from '../components/table/gameChange';
 import { followMissedMove, navigate, useHeld, useNow, useSession, useTournament } from './hooks';
 
 /**
@@ -171,6 +173,10 @@ export function TableStrip({
           </div>
           {c ? (
             <div className="tn-corner-now">
+              {(() => {
+                const g = levelGameNow(state, now);
+                return g ? <div className="tn-corner-game">{gameHeading(g.gameId, g.betting)}</div> : null;
+              })()}
               <div className="tn-corner-clock">
                 <span>{c.onBreak ? 'Break' : `Level ${c.levelNumber}`}</span>
                 <b>{c.msLeft === null ? '∞' : countdown(c.msLeft)}</b>
