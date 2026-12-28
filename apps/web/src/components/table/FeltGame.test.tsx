@@ -72,4 +72,38 @@ describe('the game lettered on the felt (#542)', () => {
     // No room at any size: half size, not smaller.
     expect(roomFor(500, 300, curve, [seat(425, 260)])).toBe(0.5);
   });
+
+  it('shrinks from the width the screen allows, not from its letters\' own, and measures without a ResizeObserver', () => {
+    // A phone: the style sheet caps the lettering at 230px, though its letters would take 366. Nameplates stand over
+    // both ends, so it has to shrink; the width set must be a share of the 230 it is drawn at.
+    const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.classList.contains('felt-game')) {
+        const width = Math.min(230, parseFloat((this as SVGElement).style.width));
+        return box(195 - width / 2, 300 - width * 0.14, width, width * 0.14);
+      }
+      if (this.classList.contains('nameplate')) return this.id === 'left' ? box(40, 250, 70, 50) : box(280, 250, 70, 50);
+      return box(0, 0, 0, 0);
+    });
+    const observer = globalThis.ResizeObserver;
+    // @ts-expect-error an older browser
+    delete globalThis.ResizeObserver;
+    try {
+      const { container } = render(
+        <div className="felt compact">
+          <div className="seat"><div className="nameplate" id="left" /></div>
+          <div className="seat"><div className="nameplate" id="right" /></div>
+          <div className="board-stack">
+            <FeltGame view={viewWith({ hand: hand('nlhe', 'no-limit') })} />
+          </div>
+        </div>,
+      );
+      const width = parseFloat((container.querySelector('.felt-game') as SVGElement).style.width);
+      // Between the plates there are 170px, less the clear cloth: 0.7 of 230 fits, 0.8 does not.
+      expect(width).toBeCloseTo(230 * 0.7, 5);
+    } finally {
+      rect.mockRestore();
+      globalThis.ResizeObserver = observer;
+    }
+  });
 });

@@ -128,12 +128,17 @@ function Lettering({ game, layout }: { game: GameStep & { betting?: BettingKind 
     const felt = el?.closest('.felt');
     if (!el || !felt) return;
     const hits = (a: Rect, b: Rect) => a.right > b.left - CLEAR && a.left < b.right + CLEAR && a.bottom > b.top - CLEAR && a.top < b.bottom + CLEAR;
+    // The middle of the table is drawn scaled when it would cover a seat (Table's boardFit), and the lettering with it:
+    // a width is set in the middle's own units.
+    const stackScale = () => parseFloat(getComputedStyle(el.parentElement ?? el).scale) || 1;
     const measure = () => {
       if (!el.getBoundingClientRect().width) return;
-      // Its full size here: the style sheet's limit for this screen, or its letters' own width when that is less.
+      // Its full size here: the style sheet's limit for this screen, or its letters' own width when that is less. Every
+      // size below is a share of that, so a shrink is a real one even where the limit, not the letters, sets the width.
       el.classList.remove('beside');
       el.style.width = `${w}px`;
       const full = el.getBoundingClientRect();
+      const base = full.width / (stackScale() || 1);
       const seats = [...felt.querySelectorAll('.seat:not(.empty) .nameplate, .seat:not(.empty) .hole')].map((s) => s.getBoundingClientRect()).filter((r) => r.width > 0);
       // The letters' outline, in slices across its width: where no line reaches, there is nothing to clear.
       const px = full.width / w;
@@ -152,7 +157,7 @@ function Lettering({ game, layout }: { game: GameStep & { betting?: BettingKind 
         el.classList.add('beside');
         const around = [...seats, ...[...(el.parentElement?.querySelectorAll(':scope > .board-row, :scope > .pots') ?? [])].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0)];
         const beside = [...BESIDE_SIZES, ...SIZES].find((sz) => {
-          el.style.width = `${w * sz}px`;
+          el.style.width = `${base * sz}px`;
           const box = el.getBoundingClientRect();
           return !around.some((r) => hits(box, r));
         });
@@ -160,12 +165,21 @@ function Lettering({ game, layout }: { game: GameStep & { betting?: BettingKind 
         else el.classList.remove('beside');
       }
       // Set here, not through React: the drawing's own width never changes, so a render leaves this alone.
-      el.style.width = `${w * size}px`;
+      el.style.width = `${base * size}px`;
     };
-    measure();
-    const later = setTimeout(measure, GLIDE_MS);
-    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    // Now, and again once the seats have glided to where they are going. The same after the table changes size (a window
+    // resized, a phone turned), or the middle of it does (side pots, a line coming or going): the lettering stands on the
+    // middle's top edge. It takes no room itself, so its own change of size never sets these off again.
+    let later: ReturnType<typeof setTimeout> | undefined;
+    const settle = () => {
+      measure();
+      clearTimeout(later);
+      later = setTimeout(measure, GLIDE_MS);
+    };
+    settle();
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(settle);
     watch?.observe(felt);
+    if (el.parentElement) watch?.observe(el.parentElement);
     return () => {
       clearTimeout(later);
       watch?.disconnect();
