@@ -4,7 +4,7 @@ import { playerOptions, standings, summarize, tableAddress, type Command } from 
 import { tournamentClient } from './client';
 import { blinds, chips, countdown, ordinal } from './format';
 import { levelGameNow } from './gameClock';
-import { gameHeading } from '../components/table/gameChange';
+import { gameHeading, type GameStep } from '../components/table/gameChange';
 import { followMissedMove, navigate, useHeld, useNow, useSession, useTournament } from './hooks';
 
 /**
@@ -28,6 +28,7 @@ export function TableStrip({
   holding = false,
   corner = false,
   asksIn = null,
+  handGame = null,
 }: {
   tournamentId: string;
   tableId: string;
@@ -44,6 +45,8 @@ export function TableStrip({
   corner?: boolean;
   /** With `corner`: where the asks go (TablePage's spot for them under the table). Until it exists they wait. */
   asksIn?: HTMLElement | null;
+  /** With `corner`: the game of the hand on the table, which the box names (#542). Without one, the level's game. */
+  handGame?: GameStep | null;
 }) {
   const { state: latest, skew } = useTournament(tournamentId);
   // While an all-in runout is dealt here the strip stays as it was: places, rebuy offers and moves are the result.
@@ -151,6 +154,8 @@ export function TableStrip({
   );
 
   if (corner) {
+    // The hand on the table says what is being played, as in the top bar; before the first one, the clock does.
+    const game = handGame ?? levelGameNow(state, now);
     const asking = seatTable > 0 || o?.entry?.status === 'rebuy-offer' || !!o?.canAddOn || !!o?.canReEnter || !!o?.pending.length;
     // An error stays until the next command, and once its ask has gone there may be no next one: it shows under the asks
     // while there are some, and in the corner box after, so it never keeps a row of its own under the table.
@@ -173,10 +178,7 @@ export function TableStrip({
           </div>
           {c ? (
             <div className="tn-corner-now">
-              {(() => {
-                const g = levelGameNow(state, now);
-                return g ? <div className="tn-corner-game">{gameHeading(g.gameId, g.betting)}</div> : null;
-              })()}
+              {game && <div className="tn-corner-game">{gameHeading(game.gameId, game.betting)}</div>}
               <div className="tn-corner-clock">
                 <span>{c.onBreak ? 'Break' : `Level ${c.levelNumber}`}</span>
                 <b>{c.msLeft === null ? '∞' : countdown(c.msLeft)}</b>

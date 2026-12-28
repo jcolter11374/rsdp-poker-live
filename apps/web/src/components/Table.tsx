@@ -594,7 +594,8 @@ function boardScale(felt: HTMLElement, stack: HTMLElement): number {
   const items: (Box & { line: boolean })[] = [];
   for (const child of stack.children) {
     for (const part of child.classList.contains('results') ? [...child.children] : [child]) {
-      if (part.classList.contains('unseen')) continue;
+      // The game's lettering is print on the cloth (FeltGame): seats lie over it, so the middle never shrinks to clear it.
+      if (part.classList.contains('unseen') || part.classList.contains('felt-game')) continue;
       let b = grownIn(part, now);
       if (!b.right && !b.bottom) continue;
       for (const card of part.querySelectorAll<HTMLElement>('.playing-card')) {

@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "id": "2026.12.28",
+      "date": "2026-12-28",
+      "fixes": [
+        "The game being played is now lettered on the table itself, in gold capitals just over the pot, at every table, on computers and phones. Players in mixed games kept forgetting which game was on, because it was only named in a corner of the screen. On a wide, short screen the lettering sits beside the board, where there is more room. On a wide screen, a tournament's box in the bottom right corner now leads with the game too."
+      ]
+    },
+    {
       "id": "2026.12.22.2",
       "date": "2026-12-22",
       "fixes": [

@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { HandView, TableView } from '@rsdp/engine/wire';
+import { FeltGame, letteringLines, LINE_LETTERS, roomFor, tableGame } from './FeltGame';
+
+vi.mock('../../socket', () => ({
+  call: vi.fn(),
+  socket: { on: () => {}, off: () => {}, emit: () => {}, connected: false },
+  currentSession: () => null,
+  onSession: () => () => {},
+}));
+
+const hand = (gameId: string, betting: string) => ({ handNumber: 1, gameId, betting }) as unknown as HandView;
+const viewWith = (over: Partial<TableView>) => ({ id: 't1', tournamentId: null, hand: null, upcoming: null, seats: [], ...over }) as unknown as TableView;
+const lettered = (c: HTMLElement) => c.querySelector('.felt-game')?.getAttribute('data-game') ?? null;
+
+describe('the game lettered on the felt (#542)', () => {
+  it('names the game of the hand on the table, in capitals, with its betting', () => {
+    const { container, rerender } = render(<FeltGame view={viewWith({ hand: hand('nlhe', 'no-limit') })} />);
+    expect(lettered(container)).toBe("NO-LIMIT HOLD'EM");
+    // A mixed game moves on: the lettering follows the hand, as the top bar does.
+    rerender(<FeltGame view={viewWith({ hand: hand('stud8', 'fixed-limit') })} />);
+    expect(lettered(container)).toBe('STUD HI-LO');
+    rerender(<FeltGame view={viewWith({ hand: hand('plo8', 'pot-limit') })} />);
+    expect(lettered(container)).toBe('POT-LIMIT OMAHA HI-LO');
+  });
+
+  it('names the next hand\'s game between hands, and a bomb pot\'s own game while it is played', () => {
+    const upcoming = { gameId: 'razz', gameName: 'Razz', betting: 'fixed-limit', stakes: {} } as TableView['upcoming'];
+    expect(tableGame(viewWith({ upcoming }))).toEqual({ gameId: 'razz', betting: 'fixed-limit' });
+    expect(tableGame(viewWith({ upcoming, hand: hand('plo4', 'pot-limit') }))).toEqual({ gameId: 'plo4', betting: 'pot-limit' });
+    const { container } = render(<FeltGame view={viewWith({ upcoming })} />);
+    expect(lettered(container)).toBe('RAZZ');
+  });
+
+  it('is nothing when the game is not known yet, and is hidden from screen readers, which the top bar tells', () => {
+    const none = render(<FeltGame view={viewWith({})} />);
+    expect(none.container.innerHTML).toBe('');
+    const { container } = render(<FeltGame view={viewWith({ hand: hand('td27', 'fixed-limit') })} />);
+    expect(container.querySelector('.felt-game')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('keeps a short name on one line and splits a long one near its middle', () => {
+    expect(letteringLines("No-Limit Hold'em")).toEqual(["NO-LIMIT HOLD'EM"]);
+    expect(letteringLines('Pot-Limit Omaha')).toEqual(['POT-LIMIT OMAHA']);
+    expect(letteringLines('Pot-Limit Omaha Hi-Lo')).toEqual(['POT-LIMIT', 'OMAHA HI-LO']);
+    expect(letteringLines('Pot-Limit 5-Card Omaha Hi-Lo')).toEqual(['POT-LIMIT 5-CARD', 'OMAHA HI-LO']);
+    expect(letteringLines('Seven Card Stud Hi-Lo')).toEqual(['SEVEN CARD', 'STUD HI-LO']);
+    for (const l of letteringLines('Pot-Limit 6-Card Omaha Hi-Lo')) expect(l.length).toBeLessThanOrEqual(LINE_LETTERS);
+    const { container } = render(<FeltGame view={viewWith({ hand: hand('plo8', 'pot-limit') })} />);
+    expect(container.querySelectorAll('.felt-game textPath')).toHaveLength(2);
+  });
+
+  it('is drawn as big as the room between the seats allows, and never under half size', () => {
+    const seat = (left: number, top: number, w = 150, h = 60) => ({ left, right: left + w, top, bottom: top + h });
+    // Standing on y=300 in the middle (x=500), 300 wide: its middle 40 high, its ends hanging lower at 28.
+    const curve = [
+      { left: -150, right: -50, height: 28 },
+      { left: -50, right: 50, height: 40 },
+      { left: 50, right: 150, height: 28 },
+    ];
+    expect(roomFor(500, 300, curve, [])).toBe(1);
+    // Seats well to the sides, or above its top edge, leave it alone.
+    expect(roomFor(500, 300, curve, [seat(100, 250), seat(750, 250), seat(425, 150)])).toBe(1);
+    // Two nameplates above its ends with a gap over its middle: the curve fits under them at full size.
+    expect(roomFor(500, 300, curve, [seat(290, 205), seat(560, 205)])).toBe(1);
+    // A seat reaching in from each side: it shrinks until it clears both.
+    expect(roomFor(500, 300, curve, [seat(240, 270), seat(610, 270)])).toBe(0.7);
+    // A nameplate hanging into its middle: a smaller size is also a lower one, which clears it.
+    expect(roomFor(500, 300, curve, [seat(425, 205)])).toBe(0.7);
+    // No room at any size: half size, not smaller.
+    expect(roomFor(500, 300, curve, [seat(425, 260)])).toBe(0.5);
+  });
+});

@@ -7,6 +7,7 @@ import { registerServiceWorker } from './pwa';
 import { watchForNewBuild } from './freshness';
 import '@fontsource-variable/inter';
 import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/cinzel/latin-700.css';
 import './styles.css';
 import './components/site.css';
 import './feel.css';
