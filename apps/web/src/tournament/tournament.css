@@ -272,3 +272,6 @@ p.tn-chat-tools { display: flex; margin: 0; font-size: 0.8rem; }
 .tn-saved-list h3 { margin: 0 0 2px; }
 .tn-saved-save input { flex: 1; min-width: 0; }
 .tn-saved-save > button { flex: 0 0 auto; }
+
+/* The game leads the box (#542), in the gold capitals the felt names it in. */
+.tn-corner-game { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Cinzel', 'Barlow Condensed', serif; font-size: 1.25rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--feel-gold, #e9b95a); }

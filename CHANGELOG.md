@@ -18,6 +18,18 @@ On `main`, every entry here is live. On `develop`, the top entry may be the next
 still being filled in: its tag and GitHub release only exist once it goes live. Work that is
 merged but not live yet is also on the issues labelled [status: on develop](https://github.com/jcolter11374/rsdp-poker-live/issues?q=is%3Aissue+is%3Aopen+label%3A%22status%3A+on+develop%22).
 
+## [2026.12.28] - 2026-12-28
+
+_The game is written on the table_
+
+### New
+
+- **The game, lettered on the felt.** Whatever game is on, its name is now on the table in gold capitals, just over the pot: No-Limit Hold'em, Stud Hi-Lo, 2-7 Triple Draw. In a mixed game it changes with the game. It is still named at the top of the screen too, and a banner still marks each change. On a wide screen, a tournament's box in the bottom right corner leads with the game as well.
+
+### Fixed and changed
+
+- The game being played is now lettered on the table itself, in gold capitals just over the pot, at every table, on computers and phones. Players in mixed games kept forgetting which game was on, because it was only named in a corner of the screen. On a wide screen, a tournament's box in the bottom right corner now leads with the game too.
+
 ## [2026.12.22.2] - 2026-12-22
 
 ### Fixed and changed
@@ -885,6 +897,7 @@ _RSDP Poker Live! is live_
 - The "Connection lost" banner no longer sticks on slow phones.
 - Add-ons and recurring tournaments carry on after a server restart.
 
+[2026.12.28]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.28
 [2026.12.22.2]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.22.2
 [2026.12.22]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.22
 [2026.12.21]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.21

@@ -879,6 +879,7 @@ export function TablePage({ tableId }: { tableId: string }) {
               holding={runningOut}
               corner={wide}
               asksIn={wide ? tournamentAsks : null}
+              handGame={view.hand ? { gameId: view.hand.gameId, betting: view.hand.betting } : null}
             />
           )}
           {readyTable && (

@@ -13,6 +13,7 @@ import { FOUR_CARD_GAMES, LONG_HAND_GAMES, dealableGames, layoutOf } from '../ta
 import { baseChip, CHIP_SET, ChipStacks, DOLLAR_CHIPS } from './table/Chips';
 import { feltStyle, usePrefs } from '../prefs';
 import { CountUp, FeltEmblem, useLanded } from './table/Feel';
+import { FeltGame } from './table/FeltGame';
 import { botOwnerLabel, botPlateLabel } from './table/BotLevels';
 import { heldCards, sharedWithFirstRun } from '../runout';
 
@@ -593,7 +594,8 @@ function boardScale(felt: HTMLElement, stack: HTMLElement): number {
   const items: (Box & { line: boolean })[] = [];
   for (const child of stack.children) {
     for (const part of child.classList.contains('results') ? [...child.children] : [child]) {
-      if (part.classList.contains('unseen')) continue;
+      // The game's lettering is print on the cloth (FeltGame): seats lie over it, so the middle never shrinks to clear it.
+      if (part.classList.contains('unseen') || part.classList.contains('felt-game')) continue;
       let b = grownIn(part, now);
       if (!b.right && !b.bottom) continue;
       for (const card of part.querySelectorAll<HTMLElement>('.playing-card')) {
@@ -1382,6 +1384,7 @@ export function Table({
       <FeltEmblem />
       <div className={`board${multiRun || multiBoard ? ' multi' : ''}`} style={boardShift ? { translate: `0 ${Math.round(boardShift)}px` } : undefined}>
         <div className="board-stack" ref={stack} style={boardFit < 1 ? { scale: String(boardFit) } : undefined}>
+        <FeltGame view={view} />
         {runs.map((run, r) =>
           run.map((cards, b) => {
             // Run it twice: the second run's first cards are the first run's, carried down as the board splits, not dealt again (#372).
