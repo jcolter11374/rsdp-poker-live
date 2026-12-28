@@ -55,6 +55,7 @@ How this file works:
 | [D42](#d42-how-a-review-is-run-and-who-merges-is-written-down) | How a review is run, and who merges, is written down | 2026-11-17 | John agreed; details Claude |
 | [D43](#d43-rare-hints-during-an-all-in-runout-are-left-as-they-are-for-now) | Rare hints during an all-in runout are left as they are, for now | 2026-11-17 | John |
 | [D44](#d44-a-phone-held-upright-gets-a-slim-table) | A phone held upright gets a slim table | 2026-11-19 | John; details Claude |
+| [D45](#d45-the-game-is-lettered-on-the-felt) | The game is lettered on the felt | 2026-12-27 | John; details Claude |
 
 ---
 
@@ -519,3 +520,12 @@ How this file works:
 - **Not changed:** a phone or tablet held sideways and a computer keep their layouts. (A narrow or heavily zoomed computer window already used the phone layout, so it gets the slim one.) The keyboard shortcuts work in the slim layout with one difference: R and Shift+A open the sizes and Escape shuts them, and a number key starts an amount only once they are open.
 - **Not checked on a real phone before release:** the typing view was built against a stand-in for a phone's keyboard, since a cloud session has no iPhone and test builds never go to the live site. It is to be tried on a real iPhone once live.
 - **Where:** `apps/web/src/components/table/PhoneChat.tsx` and `phone-chat.css`, `useSlim` in `apps/web/src/layout.ts`, the `slim` prop of `ActionBar.tsx`, `earlyHand` in `apps/web/src/strength.ts`.
+
+## D45. The game is lettered on the felt
+
+- **Decided:** 2026-12-27, by John: "people are still forgetting what game we are playing. we need to make it more obvious". The game was already first in the top bar, in bigger type, with a banner at each change (#305, #373), but that is a corner of the screen, away from where players look during a hand. John saw before-and-after pictures of the name lettered over the pot (D21), asked for more attractive lettering, and from three styles picked the gold capitals on a curve. The details are Claude's.
+- **Decision:** every table letters the full name of the game being played on the felt, just over the pot and the board, on computers and phones (issue #542). It follows the hand on the table, as the top bar does (a bomb pot in another game names that game), and between hands names the next hand's game. On a wide screen, a tournament's corner box leads with the game.
+- **It never moves the table.** The lettering takes no room in the middle of the table and is left out of the measurements that size the board, so seats, pot and board sit exactly where they did. It is drawn as large as the room between the seats around it allows, down to half size. It is always centred over the pot: a first build put it to the left of the board on a wide, short table, and John found that off-centre (2026-12-28). A long name takes two lines, or one where the table has the width for it and not the height; on a phone a short name takes two lines too when that leaves its letters bigger. Where the cloth over the pot is shallow, the curve flattens before the letters shrink.
+- **Deliberate simplifications:** chips and a winner's line lie over the lettering, as they would over print on a real table. With two boards or two runs the middle is taller and the lettering can end up small or partly under a seat; the top bar still names the game. It is hidden from screen readers, which hear the game from the page's heading and the announcements.
+- **Not done:** a felt colour for each kind of game, and the other styles mocked up (a gold plaque, a painted script, the name pressed large into the cloth, a tag by the player's own hand). John saw them and chose this one.
+- **Where:** `apps/web/src/components/table/FeltGame.tsx`, `gameline.css`, `boardScale` in `Table.tsx` (which skips it), the corner box in `apps/web/src/tournament/TableStrip.tsx`. The font is Cinzel, bundled with the site like the others ([/credits](CREDITS.md)).

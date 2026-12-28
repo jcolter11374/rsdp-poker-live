@@ -36,12 +36,16 @@ vi.mock('./hooks', () => ({
   useHeld: <T,>(value: T) => value,
   navigate: vi.fn(),
 }));
+// The level's game, as the clock has it (gameClock has its own tests).
+let levelGame: { gameId: string; betting?: string } | null = null;
+vi.mock('./gameClock', () => ({ levelGameNow: () => levelGame }));
 vi.mock('./client', () => ({ tournamentClient: () => ({ send }) }));
 
 // TablePage's spot for the asks, under the table (in the Dock).
 let under: HTMLDivElement;
 beforeEach(() => {
   options = {};
+  levelGame = null;
   event = { status: 'running', tables: [{ id: 'tn1-t1' }, { id: 'tn1-t2' }] };
   places = [];
   send.mockReset();
@@ -69,6 +73,20 @@ describe('the tournament strip', () => {
     expect(container.querySelector('.tn-strip')).toBeNull();
     expect(under.childElementCount).toBe(0);
     expect(container.querySelector('.tn-corner')?.textContent).toMatch(/Friday Cup.*Lobby.*Level 3.*5:00.*100 \/ 200.*Next 150 \/ 300.*12 of 18 left/);
+  });
+
+  it('leads the corner box with the game: the hand on the table, or before one the level on the clock (#542)', () => {
+    levelGame = { gameId: 'razz', betting: 'fixed-limit' };
+    const before = show(true);
+    expect(before.container.querySelector('.tn-corner-game')?.textContent).toBe('Razz');
+    expect(before.container.querySelector('.tn-corner')?.textContent).toMatch(/Friday Cup.*Razz.*Level 3/);
+    cleanup();
+    // The clock has moved on to Razz, but a Stud hand is still being played here: the box says Stud, as the top bar does.
+    const { container } = render(<TableStrip tournamentId="tn1" tableId="tn1-t1" seatedHere corner asksIn={under} handGame={{ gameId: 'stud', betting: 'fixed-limit' }} />);
+    expect(container.querySelector('.tn-corner-game')?.textContent).toBe('Seven Card Stud');
+    cleanup();
+    // The laptop and phone strip stays as it was: the top bar is right above it.
+    expect(show(false).container.querySelector('.tn-corner-game')).toBeNull();
   });
 
   it('shows a row under the table, not above it, while it asks something of the player', () => {
