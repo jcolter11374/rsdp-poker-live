@@ -28,7 +28,7 @@ _The game is written on the table_
 
 ### Fixed and changed
 
-- The game being played is now lettered on the table itself, in gold capitals just over the pot, at every table, on computers and phones. Players in mixed games kept forgetting which game was on, because it was only named in a corner of the screen. On a wide, short screen the lettering sits beside the board, where there is more room. On a wide screen, a tournament's box in the bottom right corner now leads with the game too.
+- The game being played is now lettered on the table itself, in gold capitals just over the pot, at every table, on computers and phones. Players in mixed games kept forgetting which game was on, because it was only named in a corner of the screen. On a wide screen, a tournament's box in the bottom right corner now leads with the game too.
 
 ## [2026.12.22.2] - 2026-12-22
 

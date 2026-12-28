@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { BettingKind } from '@rsdp/engine/core';
 import type { TableView } from '@rsdp/engine/wire';
 import { levelGameNow } from '../../tournament/gameClock';
@@ -11,7 +11,7 @@ import { gameHeading, type GameStep } from './gameChange';
  * on. It is print on the cloth, in gold capitals on a curve as a card room letters its tables (John's pick, D45): it
  * takes no room in the board's column, so the pot and the board sit where they always have and nothing moves for it,
  * and chips lie over it. It is drawn as big as the room between the seats around it allows (roomFor), so a full table
- * of Omaha hands, whose seats reach furthest in, still shows all of it.
+ * of Omaha hands, whose seats reach furthest in, still shows all of it. It is always centred over the pot.
  */
 
 /** The game a table is playing, or is about to: the hand on the felt, else the next hand's. Null when not known yet. */
@@ -28,9 +28,9 @@ export const LINE_LETTERS = 16;
  * The name in capitals, on one line, or two when it is long: split at the space nearest its middle ("POT-LIMIT" over
  * "OMAHA HI-LO"), so the letters keep a size that can be read.
  */
-export function letteringLines(name: string): string[] {
+export function letteringLines(name: string, longest = LINE_LETTERS): string[] {
   const text = name.toUpperCase();
-  if (text.length <= LINE_LETTERS) return [text];
+  if (text.length <= longest) return [text];
   const spaces = [...text.matchAll(/ /g)].map((m) => m.index);
   if (!spaces.length) return [text];
   const at = spaces.reduce((best, i) => (Math.abs(i - text.length / 2) < Math.abs(best - text.length / 2) ? i : best));
@@ -101,71 +101,107 @@ const SLICES = 8;
 /** A line's curve: how far below its middle the line runs at `dx` from the middle, for a line `half` wide each way. */
 const sagAt = (dx: number, half: number, sag: number) => sag * (2 * (dx / half) ** 2 - 1);
 
-/** Over the pot at less than this much of its full size, the lettering looks for more room beside the board. */
-const BESIDE_UNDER = 0.8;
-/** Beside the board there is often room to spare: there it is tried larger than its full size first. */
-const BESIDE_SIZES = [1.4, 1.2];
-
 /** Seats glide to a new spot in under half a second (Table.tsx): the room is measured again once they have. */
 const GLIDE_MS = 500;
 
-/** Hidden from screen readers: the top bar's heading and the announcer already say the game. */
-function Lettering({ game, layout }: { game: GameStep & { betting?: BettingKind }; layout: string }) {
-  const id = useId();
-  const svg = useRef<SVGSVGElement>(null);
-  const lines = letteringLines(gameHeading(game.gameId, game.betting));
+/** The lettering as drawn: its lines, each on its curve, in a drawing `w` by `h`. */
+interface Drawing {
+  w: number;
+  h: number;
+  rows: { line: string; half: number; y: number; sag: number }[];
+}
+
+/** `lines` drawn with their ends hanging up to `dip` below their middles (0: straight across). */
+export function drawingOf(lines: string[], dip: number): Drawing {
   const w = Math.max(...lines.map((l) => l.length)) * LETTER + 30;
-  const dip = Math.min(DIP, w / 22);
-  const h = LINE * lines.length + dip / 2 + 2;
-  const text = lines.join(' ');
+  const d = Math.min(dip, w / 22);
   // Each line is as long as its own letters, on the same curve, so a short second line sits centred under the first.
   const rows = lines.map((line, i) => {
     const half = (line.length * LETTER + 16) / 2;
-    return { line, half, y: 25 + i * LINE, sag: (dip * (half / (w / 2)) ** 2) / 2 };
+    return { line, half, y: 25 + i * LINE, sag: (d * (half / (w / 2)) ** 2) / 2 };
   });
+  // Capitals hang nothing below their line: the drawing ends just under the last one, so it sits close over the pot.
+  return { w, h: 25 + LINE * (lines.length - 1) + d / 2 + 3, rows };
+}
+
+/** The letters' outline, in slices across the drawing's width, `px` screen pixels to a unit: where no line reaches, there is nothing to clear. */
+function slicesOf({ w, h, rows }: Drawing, px: number): Slice[] {
+  const slices: Slice[] = [];
+  for (let i = 0; i < SLICES; i++) {
+    const left = (i / SLICES - 0.5) * w;
+    const right = left + w / SLICES;
+    const mid = Math.min(Math.abs(left), Math.abs(right));
+    const tops = rows.filter((r) => mid <= r.half).map((r) => r.y + sagAt(mid, r.half, r.sag) - CAPS);
+    if (tops.length) slices.push({ left: left * px, right: right * px, height: (h - Math.min(...tops)) * px });
+  }
+  return slices;
+}
+
+/** The curves tried, deepest first: where the cloth over the pot is shallow, a flatter line keeps its letters big. */
+const DIPS = [DIP, DIP / 2, 0];
+
+interface Shape {
+  /**
+   * How many lines: as `letteringLines` splits it, or the other way where that leaves bigger letters. A long name all on
+   * one line (a wide, short table has the width for it and not the height for two), or a short one on two (a phone's
+   * table has the height and not the width).
+   */
+  lines: 'usual' | 'other';
+  dip: number;
+  /** The width it is drawn at, in the middle's own units. Null until it has been measured. */
+  width: number | null;
+}
+
+/**
+ * Hidden from screen readers: the top bar's heading and the announcer already say the game. Always centred over the
+ * pot (John, 2026-12-28: beside the board looked off-centre). Of its curve and, for a long name, one line or two, it
+ * takes the shape that leaves its letters biggest in the room between the seats there; the deepest curve when several do.
+ */
+function Lettering({ game, layout }: { game: GameStep & { betting?: BettingKind }; layout: string }) {
+  const id = useId();
+  const svg = useRef<SVGSVGElement>(null);
+  const name = gameHeading(game.gameId, game.betting);
+  const [shape, setShape] = useState<Shape>({ lines: 'usual', dip: DIP, width: null });
+  const split = letteringLines(name);
+  // The other way: a name on two lines goes on one, and a name on one line is split at its middle space, if it has one.
+  const other = split.length > 1 ? [name.toUpperCase()] : letteringLines(name, 0);
+  const lines = shape.lines === 'other' ? other : split;
+  const { w, h, rows } = drawingOf(lines, shape.dip);
+  const text = split.join(' ');
   useLayoutEffect(() => {
     const el = svg.current;
     const felt = el?.closest('.felt');
     if (!el || !felt) return;
-    const hits = (a: Rect, b: Rect) => a.right > b.left - CLEAR && a.left < b.right + CLEAR && a.bottom > b.top - CLEAR && a.top < b.bottom + CLEAR;
-    // The middle of the table is drawn scaled when it would cover a seat (Table's boardFit), and the lettering with it:
-    // a width is set in the middle's own units.
-    const stackScale = () => parseFloat(getComputedStyle(el.parentElement ?? el).scale) || 1;
     const measure = () => {
-      if (!el.getBoundingClientRect().width) return;
-      // Its full size here: the style sheet's limit for this screen, or its letters' own width when that is less. Every
-      // size below is a share of that, so a shrink is a real one even where the limit, not the letters, sets the width.
-      el.classList.remove('beside');
-      el.style.width = `${w}px`;
-      const full = el.getBoundingClientRect();
-      const base = full.width / (stackScale() || 1);
+      const at = el.getBoundingClientRect();
+      if (!at.width) return;
+      // The middle of the table is drawn scaled when it would cover a seat (Table's boardFit), and the lettering with
+      // it: widths are set in the middle's own units, and measured on the screen.
+      const scale = parseFloat(getComputedStyle(el.parentElement ?? el).scale) || 1;
+      // A shape is drawn at its letters' own width, or the style sheet's limit for this screen when that is less: found
+      // by trying the width on, then putting back the one React set.
+      const set = el.style.width;
+      const fullOf = (width: number) => {
+        el.style.width = `${width}px`;
+        const drawn = el.getBoundingClientRect().width / scale;
+        el.style.width = set;
+        return drawn;
+      };
       const seats = [...felt.querySelectorAll('.seat:not(.empty) .nameplate, .seat:not(.empty) .hole')].map((s) => s.getBoundingClientRect()).filter((r) => r.width > 0);
-      // The letters' outline, in slices across its width: where no line reaches, there is nothing to clear.
-      const px = full.width / w;
-      const slices: Slice[] = [];
-      for (let i = 0; i < SLICES; i++) {
-        const left = (i / SLICES - 0.5) * w;
-        const right = left + w / SLICES;
-        const mid = Math.min(Math.abs(left), Math.abs(right));
-        const tops = rows.filter((r) => mid <= r.half).map((r) => r.y + sagAt(mid, r.half, r.sag) - CAPS);
-        if (tops.length) slices.push({ left: left * px, right: right * px, height: (h - Math.min(...tops)) * px });
+      // One long line is for computers, a short name on two for phones.
+      const both = other.length !== split.length && other.length > 1 === felt.classList.contains('compact');
+      const shapes = [split, ...(both ? [other] : [])].flatMap((l, i) => DIPS.map((dip) => ({ lines: i ? ('other' as const) : ('usual' as const), dip, drawing: drawingOf(l, dip) })));
+      let best: (Shape & { letters: number }) | null = null;
+      for (const c of shapes) {
+        const full = fullOf(c.drawing.w);
+        const px = (full * scale) / c.drawing.w;
+        const size = roomFor((at.left + at.right) / 2, at.bottom, slicesOf(c.drawing, px), seats);
+        // How big its letters come out. A later shape has to be clearly bigger to be taken over an earlier one.
+        const letters = px * size;
+        if (!best || letters > best.letters * 1.05) best = { lines: c.lines, dip: c.dip, width: full * size, letters };
       }
-      let size = roomFor((full.left + full.right) / 2, full.bottom, slices, seats);
-      // A wide, short table has little cloth between the far seats and the pot, and a great deal beside the board: when
-      // the lettering would be small over the pot, it goes to the left of the board, if it can be bigger there.
-      if (size < BESIDE_UNDER && !felt.classList.contains('compact')) {
-        el.classList.add('beside');
-        const around = [...seats, ...[...(el.parentElement?.querySelectorAll(':scope > .board-row, :scope > .pots') ?? [])].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0)];
-        const beside = [...BESIDE_SIZES, ...SIZES].find((sz) => {
-          el.style.width = `${base * sz}px`;
-          const box = el.getBoundingClientRect();
-          return !around.some((r) => hits(box, r));
-        });
-        if (beside && beside > size) size = beside;
-        else el.classList.remove('beside');
-      }
-      // Set here, not through React: the drawing's own width never changes, so a render leaves this alone.
-      el.style.width = `${base * size}px`;
+      const next = best!;
+      setShape((was) => (was.lines === next.lines && was.dip === next.dip && was.width === next.width ? was : { lines: next.lines, dip: next.dip, width: next.width }));
     };
     // Now, and again once the seats have glided to where they are going. The same after the table changes size (a window
     // resized, a phone turned), or the middle of it does (side pots, a line coming or going): the lettering stands on the
@@ -186,7 +222,7 @@ function Lettering({ game, layout }: { game: GameStep & { betting?: BettingKind 
     };
   }, [text, layout]);
   return (
-    <svg ref={svg} className="felt-game" viewBox={`0 0 ${w} ${h}`} style={{ width: w }} aria-hidden="true" data-game={text}>
+    <svg ref={svg} className="felt-game" viewBox={`0 0 ${w} ${h}`} style={{ width: shape.width ?? w }} aria-hidden="true" data-game={text}>
       {rows.map(({ line, half, y, sag }, i) => (
         <g key={i}>
           <path id={`${id}-${i}`} d={`M ${w / 2 - half} ${y + sag} Q ${w / 2} ${y - 3 * sag} ${w / 2 + half} ${y + sag}`} fill="none" />

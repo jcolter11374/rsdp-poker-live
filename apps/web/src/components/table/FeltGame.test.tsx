@@ -2,7 +2,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { HandView, TableView } from '@rsdp/engine/wire';
-import { FeltGame, letteringLines, LINE_LETTERS, roomFor, tableGame } from './FeltGame';
+import { drawingOf, FeltGame, letteringLines, LINE_LETTERS, roomFor, tableGame } from './FeltGame';
 
 vi.mock('../../socket', () => ({
   call: vi.fn(),
@@ -52,6 +52,20 @@ describe('the game lettered on the felt (#542)', () => {
     expect(container.querySelectorAll('.felt-game textPath')).toHaveLength(2);
   });
 
+  it('can be drawn on a flatter curve, which stands lower: the shape tried where the cloth over the pot is shallow', () => {
+    const curved = drawingOf(["NO-LIMIT HOLD'EM"], 16);
+    const flat = drawingOf(["NO-LIMIT HOLD'EM"], 0);
+    expect(curved.rows[0].sag).toBeGreaterThan(0);
+    expect(flat.rows[0].sag).toBe(0);
+    expect(flat.h).toBeLessThan(curved.h);
+    expect(flat.w).toBe(curved.w);
+    // One long line is wider and lower than the same name on two.
+    const two = drawingOf(['POT-LIMIT', 'OMAHA HI-LO'], 16);
+    const one = drawingOf(['POT-LIMIT OMAHA HI-LO'], 16);
+    expect(one.w).toBeGreaterThan(two.w);
+    expect(one.h).toBeLessThan(two.h);
+  });
+
   it('is drawn as big as the room between the seats allows, and never under half size', () => {
     const seat = (left: number, top: number, w = 150, h = 60) => ({ left, right: left + w, top, bottom: top + h });
     // Standing on y=300 in the middle (x=500), 300 wide: its middle 40 high, its ends hanging lower at 28.
@@ -73,9 +87,9 @@ describe('the game lettered on the felt (#542)', () => {
     expect(roomFor(500, 300, curve, [seat(425, 260)])).toBe(0.5);
   });
 
-  it('shrinks from the width the screen allows, not from its letters\' own, and measures without a ResizeObserver', () => {
-    // A phone: the style sheet caps the lettering at 230px, though its letters would take 366. Nameplates stand over
-    // both ends, so it has to shrink; the width set must be a share of the 230 it is drawn at.
+  it('takes two lines on a phone when that leaves its letters bigger, and measures without a ResizeObserver', () => {
+    // A phone: the style sheet caps the lettering at 230px, though its letters would take 366 on one line. Nameplates
+    // stand over both ends, so it has to shrink.
     const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
     const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       if (this.classList.contains('felt-game')) {
@@ -99,8 +113,10 @@ describe('the game lettered on the felt (#542)', () => {
         </div>,
       );
       const width = parseFloat((container.querySelector('.felt-game') as SVGElement).style.width);
-      // Between the plates there are 170px, less the clear cloth: 0.7 of 230 fits, 0.8 does not.
-      expect(width).toBeCloseTo(230 * 0.7, 5);
+      // Between the plates there are 170px, less the clear cloth. On one line it would be 0.7 of the 230 the phone
+      // allows (366 of letters squeezed into 161). On two lines its letters come out far bigger: 198 wide, at 0.8.
+      expect(container.querySelectorAll('.felt-game textPath')).toHaveLength(2);
+      expect(width).toBeCloseTo(198 * 0.8, 5);
     } finally {
       rect.mockRestore();
       globalThis.ResizeObserver = observer;
