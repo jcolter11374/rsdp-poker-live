@@ -32,7 +32,7 @@ and Remotion downloads its own.
 
 ## The fast cut
 
-`src/Punchy.tsx` is a second, 32-second version: hard cuts, big slam-in words and a drum-led track at 150 beats a
+`src/Punchy.tsx` is a second, 32-second version: hard cuts, big words that land once, and a dance track with a tune at 150 beats a
 minute (a beat is 12 frames). It uses the same footage. `python3 music/make_music_punchy.py`, then
 `npm run render:punchy`.
 
