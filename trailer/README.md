@@ -30,6 +30,12 @@ from, or sent to, the live site: `capture.mjs` refuses a `fly.dev` address.
 `remotion.config.ts` points at the Chromium that Claude cloud sessions have; on another machine delete that line
 and Remotion downloads its own.
 
+## The fast cut
+
+`src/Punchy.tsx` is a second, 32-second version: hard cuts, big slam-in words and a drum-led track at 150 beats a
+minute (a beat is 12 frames). It uses the same footage. `python3 music/make_music_punchy.py`, then
+`npm run render:punchy`.
+
 ## Notes
 
 - The words on screen must stay true to the site, like the public pages: no "independent" or "tamper-proof"

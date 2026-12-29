@@ -1,4 +1,10 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { Trailer, TOTAL } from './Trailer';
-export const Root: React.FC = () => <Composition id="Trailer" component={Trailer} durationInFrames={TOTAL} fps={30} width={1920} height={1080} />;
+import { Punchy, PUNCHY_TOTAL } from './Punchy';
+export const Root: React.FC = () => (
+  <>
+    <Composition id="Trailer" component={Trailer} durationInFrames={TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="Punchy" component={Punchy} durationInFrames={PUNCHY_TOTAL} fps={30} width={1920} height={1080} />
+  </>
+);
