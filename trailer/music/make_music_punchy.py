@@ -3,7 +3,7 @@
 # echo and room sound. Built from sine waves and noise only; no samples or recordings.
 import numpy as np, wave, sys
 SR = 44100
-BEAT = 0.4
+BEAT = float(sys.argv[2]) if len(sys.argv) > 2 else 0.4   # 0.4 is 150 beats a minute; 0.6 is 100, for the calm cut
 NB = 80
 DUR = NB * BEAT
 N = int(SR * DUR)
@@ -88,7 +88,8 @@ for b in range(NB):
     if 'pad' in on and inbar == 0:
         n = int(4 * BEAT * SR + 0.15 * SR); e = np.minimum(np.arange(n) / (0.08 * SR), 1) * np.minimum((n - np.arange(n)) / (0.2 * SR), 1)
         for j, st in enumerate(chord):
-            put(duck, t, osc(semi(st), n / SR, 6, 1.5, detune=0.005) * e, 0.035, pan=0.3 if j % 2 else -0.3)
+            o = osc(semi(st), n / SR, 6, 1.5, detune=0.005); m = min(len(o), n)
+            put(duck, t, o[:m] * e[:m], 0.035, pan=0.3 if j % 2 else -0.3)
     if 'stab' in on:
         for off in ((0.5,) if inbar % 2 == 0 else (0.0, 0.75)):
             n = int(0.14 * SR)
@@ -106,7 +107,9 @@ for b in range(NB):
             put(dry, tt + 0.75 * BEAT, s, 0.06, pan=0.6); put(dry, tt + 1.5 * BEAT, s, 0.028, pan=-0.6)   # echo
 # Opening: the first chord swells under the three words.
 n = int(4 * BEAT * SR); sw = np.linspace(0, 1, n) ** 2
-for j, st in enumerate(CH[0][1]): put(dry, 0, osc(semi(st), 4 * BEAT, 6, 1.5, detune=0.005) * sw, 0.03, pan=0.3 if j % 2 else -0.3)
+for j, st in enumerate(CH[0][1]):
+    o = osc(semi(st), 4 * BEAT, 6, 1.5, detune=0.005); m = min(len(o), n)
+    put(dry, 0, o[:m] * sw[:m], 0.03, pan=0.3 if j % 2 else -0.3)
 put(dry, 2 * BEAT, riser(2 * BEAT))
 # Crashes on the big moments, a clap roll into FREE, a lift out of it, and a last chord under the web address.
 for b in (4, 8, 24, 52, 64, 68, 76):

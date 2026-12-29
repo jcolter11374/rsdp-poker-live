@@ -5,7 +5,8 @@
   "scripts": {
     "render": "remotion render src/index.ts Trailer out/rsdp-live-trailer.mp4",
     "studio": "remotion studio src/index.ts",
-    "render:punchy": "remotion render src/index.ts Punchy out/rsdp-live-trailer-punchy.mp4"
+    "render:punchy": "remotion render src/index.ts Punchy out/rsdp-live-trailer-punchy.mp4",
+    "render:calm": "remotion render src/index.ts Calm out/rsdp-live-trailer-calm.mp4"
   },
   "dependencies": {
     "@remotion/bundler": "^4.0.552",

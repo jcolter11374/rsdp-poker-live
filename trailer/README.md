@@ -36,6 +36,25 @@ and Remotion downloads its own.
 minute (a beat is 12 frames). It uses the same footage. `python3 music/make_music_punchy.py`, then
 `npm run render:punchy`.
 
+## The calm cut (the one John is reviewing)
+
+`src/Calm.tsx`, 48 seconds. John found the fast cut made him queasy (29 Dec 2026), so this one keeps these rules,
+which any later video should keep too:
+
+- The table is the same size and in the same place in every table shot. Footage is shown full frame with no zoom,
+  and the host's side drawer stays closed while recording so the table never resizes.
+- No zooms, pulses, shakes, flashes or hard cuts. Pictures change by a slow fade; words fade in once.
+- Card footage plays at real speed.
+- The site's own colours only.
+- Other games' felts are a little shorter than Hold'em's on the site, so they are shown as four small framed
+  pictures on one screen, never full frame one after another.
+- The game lettering on the felt is hidden in the recording (`capture.mjs` adds a style for `.felt-game`) while
+  its look is being changed. Remove that line to show it again.
+
+To make it: record as above, then `python3 capture/prepare.py /tmp/cap public/calm` (makes the videos and writes
+`src/footage.json`, so no clip times need setting by hand), `python3 music/make_music_punchy.py
+public/music-calm.wav 0.6` (the same tune at 100 beats a minute), and `npm run render:calm`.
+
 ## Notes
 
 - The words on screen must stay true to the site, like the public pages: no "independent" or "tamper-proof"

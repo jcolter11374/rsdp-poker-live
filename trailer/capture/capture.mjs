@@ -15,6 +15,8 @@ const mark = (name) => { marks.push([Date.now() / 1000, name]); console.log('mar
 
 async function open(viewport, phone = false) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone });
+  // The game lettering on the felt is being restyled (John, 2026-12-29), so it is kept out of the footage.
+  await ctx.addInitScript(() => { const add = () => { const st = document.createElement('style'); st.textContent = '.felt-game{display:none!important}'; document.documentElement.appendChild(st); }; if (document.documentElement) add(); else document.addEventListener('DOMContentLoaded', add); });
   const p = await ctx.newPage();
   p.setDefaultTimeout(30_000);
   p.on('dialog', (d) => d.accept());
@@ -74,7 +76,7 @@ function bot(p, style = 'call') {
           else await click(/^(Check|Call|Bring)/);
         }
         const rebuy = p.locator('.banner button:has-text("Add chips")');
-        if (await rebuy.count()) {
+        if (!b.norebuy && (await rebuy.count())) {
           await rebuy.click({ timeout: 2000 });
           await p.locator('.modal button.primary').click({ timeout: 3000 });
         }
@@ -122,13 +124,18 @@ try {
   await hero.locator('.seat.empty button').first().click();
   await hero.click('button:has-text("Sit down")');
   await hero.waitForSelector('.seat.me');
+  await closeDrawer();
+  await hero.waitForTimeout(1200);
   mark('sat');
   for (const [i, p] of others.entries()) {
     await p.goto(url);
     await p.locator('.seat.empty button').first().click();
     await p.fill('.modal input[required]', names[i]);
     await p.click('button:has-text("Ask to sit")');
+    await hero.waitForTimeout(500);
+    if (!(await hero.locator('.request button:has-text("Approve")').count())) { console.log('approve needs the drawer'); await hero.locator('.drawer-button').click(); }
     await hero.locator('.request button:has-text("Approve")').first().evaluate((e) => e.click());
+    await closeDrawer();
     await p.waitForSelector('.seat.me');
     mark('joined ' + names[i]);
   }
@@ -140,6 +147,8 @@ try {
     await hero.locator('label.toggle:has-text("Approve rebuys") input').uncheck();
   });
   await closeDrawer();
+  await hero.waitForTimeout(1500);
+  mark('seated');
   await cast(rosa, 'phone');
   const bots = others.map((p, i) => bot(p, i % 2 ? 'mixed' : 'call'));
   const hb = bot(hero, 'mixed');
@@ -156,16 +165,17 @@ try {
     mark(`nlhe next ${h}`);
   }
   // Run it twice: hero and Maya shove, the rest fold.
-  hb.style = 'shove'; bots[0].style = 'shove';
+  hb.style = 'shove'; bots[0].style = 'shove'; hb.norebuy = true; for (const b of bots) b.norebuy = true;
   for (const b of bots.slice(1)) b.style = 'fold';
   mark('rit hand');
   await handOver(hero);
   mark('rit result');
-  await hero.waitForTimeout(1500);
+  await hero.waitForTimeout(4500);
+  mark('rit held');
   await hero.screenshot({ path: `${OUT}/rit-result.png` });
   await rosa.screenshot({ path: `${OUT}/rit-phone.png` });
   // Bomb pot.
-  hb.style = 'call'; for (const b of bots) b.style = 'call';
+  hb.style = 'call'; for (const b of bots) { b.style = 'call'; b.norebuy = false; } hb.norebuy = false;
   await hero.locator('.pot.result').first().waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
   await hero.locator('button:has-text("Bomb pot next hand")').first().evaluate((e) => e.click());
   await closeDrawer();

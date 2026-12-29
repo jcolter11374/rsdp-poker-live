@@ -1,0 +1,96 @@
+{
+ "hero": {
+  "home": -0.001,
+  "typed": 1.862,
+  "table": 1.921,
+  "sat": 4.484,
+  "joined Maya": 6.029,
+  "joined Dev": 7.677,
+  "joined Rosa": 9.857,
+  "joined Theo": 12.087,
+  "joined Kit": 14.277,
+  "seated": 16.806,
+  "start": 17.163,
+  "nlhe result 1": 50.204,
+  "nlhe next 1": 56.225,
+  "nlhe result 2": 91.944,
+  "nlhe next 2": 97.767,
+  "rit hand": 97.769,
+  "rit result": 128.431,
+  "rit held": 132.934,
+  "bomb hand": 164.95,
+  "bomb result": 182.974,
+  "plo hand": 192.174,
+  "plo result": 203.889,
+  "stud hand": 212.916,
+  "stud result": 229.32,
+  "razz hand": 238.53,
+  "razz result": 254.195,
+  "badugi hand": 263.408,
+  "badugi result": 286.598,
+  "end": 287.918
+ },
+ "phone": {
+  "home": -16.813,
+  "typed": -14.95,
+  "table": -14.891,
+  "sat": -12.328,
+  "joined Maya": -10.783,
+  "joined Dev": -9.135,
+  "joined Rosa": -6.955,
+  "joined Theo": -4.725,
+  "joined Kit": -2.535,
+  "seated": -0.006,
+  "start": 0.351,
+  "nlhe result 1": 33.392,
+  "nlhe next 1": 39.413,
+  "nlhe result 2": 75.132,
+  "nlhe next 2": 80.955,
+  "rit hand": 80.957,
+  "rit result": 111.619,
+  "rit held": 116.122,
+  "bomb hand": 148.138,
+  "bomb result": 166.162,
+  "plo hand": 175.362,
+  "plo result": 187.077,
+  "stud hand": 196.104,
+  "stud result": 212.508,
+  "razz hand": 221.718,
+  "razz result": 237.383,
+  "badugi hand": 246.596,
+  "badugi result": 269.786,
+  "end": 271.106
+ },
+ "felt": {
+  "nlhe-mid": [
+   238,
+   217,
+   1434,
+   489
+  ],
+  "plo-mid": [
+   259,
+   209,
+   1403,
+   503
+  ],
+  "stud-mid": [
+   238,
+   243,
+   1434,
+   470
+  ],
+  "razz-mid": [
+   238,
+   243,
+   1434,
+   470
+  ],
+  "badugi-mid": [
+   279,
+   225,
+   1361,
+   474
+  ]
+ }
+}
