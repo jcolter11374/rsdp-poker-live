@@ -895,6 +895,13 @@ button.icon { background: transparent; border-color: transparent; font-size: 1.1
   .felt.compact .next-hand { font-size: 0.72rem; }
   .portrait .action-bar .strength { display: none; }
 }
+/* The shortest phones on their side (#547): Chrome on some Pixel phones leaves about 300px of height, against 375px or
+   more on an iPhone. Under 340px the two rows of seats ran into each other. The table is drawn smaller there, laid out
+   as it is at about 360px of height and scaled down to fit; the bar above and the buttons below keep their size, for
+   fingers. Table.tsx's measurements allow for a felt drawn at another size than its own (feltZoom). */
+@media (max-height: 340px) { .portrait .felt-area > .felt.compact { zoom: 0.84; } }
+@media (max-height: 320px) { .portrait .felt-area > .felt.compact { zoom: 0.76; } }
+@media (max-height: 300px) { .portrait .felt-area > .felt.compact { zoom: 0.7; } }
 /* Pre-moves look like the real buttons, dimmer until armed; the row stays a sensible width. */
 .action-bar .buttons { width: 100%; max-width: 780px; margin: 0 auto; }
 .action-bar.pre .buttons button { background: var(--panel-2); border-color: var(--line); color: var(--muted); }

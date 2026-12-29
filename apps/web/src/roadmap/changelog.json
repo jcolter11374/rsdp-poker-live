@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "id": "2026.12.29",
+      "date": "2026-12-29",
+      "fixes": [
+        "Pixel phones held on their side: Chrome there leaves the table much less height than an iPhone does, and on some models the two rows of players ran into each other, with cards and chips over names and stacks. On screens that short the table is now drawn smaller so everything fits; the buttons keep their size. Reported by a player on a Pixel. The table is now also checked at Pixel screen sizes before each release."
+      ]
+    },
+    {
       "id": "2026.12.28",
       "date": "2026-12-28",
       "fixes": [

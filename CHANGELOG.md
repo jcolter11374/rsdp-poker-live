@@ -18,6 +18,12 @@ On `main`, every entry here is live. On `develop`, the top entry may be the next
 still being filled in: its tag and GitHub release only exist once it goes live. Work that is
 merged but not live yet is also on the issues labelled [status: on develop](https://github.com/jcolter11374/rsdp-poker-live/issues?q=is%3Aissue+is%3Aopen+label%3A%22status%3A+on+develop%22).
 
+## [2026.12.29] - 2026-12-29
+
+### Fixed and changed
+
+- Pixel phones held on their side: Chrome there leaves the table much less height than an iPhone does, and on some models the two rows of players ran into each other, with cards and chips over names and stacks. On screens that short the table is now drawn smaller so everything fits; the buttons keep their size. Reported by a player on a Pixel. The table is now also checked at Pixel screen sizes before each release.
+
 ## [2026.12.28] - 2026-12-28
 
 _The game is written on the table_
@@ -897,6 +903,7 @@ _RSDP Poker Live! is live_
 - The "Connection lost" banner no longer sticks on slow phones.
 - Add-ons and recurring tournaments carry on after a server restart.
 
+[2026.12.29]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.29
 [2026.12.28]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.28
 [2026.12.22.2]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.22.2
 [2026.12.22]: https://github.com/jcolter11374/rsdp-poker-live/releases/tag/v2026.12.22

@@ -1010,9 +1010,9 @@ try {
     await host.waitForFunction(() => document.querySelectorAll('.seat:not(.me) .hole:not(.mucked) .playing-card').length === 32);
     // iPhone sizes (the whole screen, and what Safari shows with its bars), then the sizes Chrome shows on Pixel phones
     // standing up, with its bars and without, and on their side (#547). Some Pixels on their side leave Chrome only about
-    // 300px of height, where the table doesn't hold together yet: those sizes join this list when #547 fixes them.
+    // 300px of height, where the table is drawn smaller to fit (the last three sizes).
     const iphones = [[390, 844], [390, 664], [360, 640], [430, 932]];
-    const pixels = [[412, 839], [412, 783], [412, 895], [360, 732], [393, 727], [448, 921], [863, 360], [945, 396]];
+    const pixels = [[412, 839], [412, 783], [412, 895], [360, 732], [393, 727], [448, 921], [863, 360], [945, 396], [780, 330], [756, 308], [802, 293]];
     for (const [width, height] of [...iphones, ...pixels]) {
       await host.setViewportSize({ width, height });
       // Seats glide to their new spots (0.4s), then the rows are set out.
