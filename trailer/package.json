@@ -1,0 +1,23 @@
+{
+  "name": "rsdp-live-trailer",
+  "version": "1.0.0",
+  "description": "Remotion source for the RSDP Live! trailer video",
+  "scripts": {
+    "render": "remotion render src/index.ts Trailer out/rsdp-live-trailer.mp4",
+    "studio": "remotion studio src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.552",
+    "@remotion/cli": "^4.0.552",
+    "@remotion/google-fonts": "^4.0.552",
+    "@remotion/renderer": "^4.0.552",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}
