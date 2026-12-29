@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Easing, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 
 // Colours and type come from the site's own stylesheet (apps/web/src/styles.css).
 const C = { bg: '#14171b', panel: '#1c2025', line: '#353b44', text: '#eef1f4', muted: '#9aa4af', red: '#ef5a4c', gold: '#f2b84b', felt: '#2d7b4f', feltEdge: '#23603e', go: '#1d8049' };
@@ -8,7 +8,9 @@ const COND = "'Barlow Condensed', Inter, sans-serif";
 const fontFace = `@font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url(${staticFile('barlow700.woff2')}) format('woff2'); }`;
 
 // Scene lengths in frames (30 a second).
-const S = { open: 80, logo: 75, start: 190, holdem: 180, games: 245, extras: 262, phone: 160, tourney: 95, fair: 130, end: 150 };
+// The music runs at 120 beats a minute, so a beat is 15 frames. Every scene starts on a beat: each length is a
+// multiple of 30 plus the cross-fade.
+const S = { open: 102, logo: 72, start: 192, holdem: 192, games: 222, extras: 252, phone: 162, tourney: 102, fair: 132, compare: 222, end: 150 };
 const OVER = 12; // scenes overlap by this much for the cross-fade
 export const TOTAL = Object.values(S).reduce((a, b) => a + b, 0) - OVER * (Object.keys(S).length - 1);
 
@@ -95,9 +97,9 @@ const Start: React.FC = () => {
     <Scene len={S.start}>
       <Backdrop />
       <Shot len={S.start}>
-        <Sequence durationInFrames={88} layout="none"><Clip src="hero.mp4" at={0} /></Sequence>
+        <Sequence durationInFrames={90} layout="none"><Clip src="hero.mp4" at={0} /></Sequence>
         {/* Friends take their seats, at double speed. */}
-        <Sequence from={88} layout="none"><Clip src="hero.mp4" at={2.95} rate={1.7} /></Sequence>
+        <Sequence from={90} layout="none"><Clip src="hero.mp4" at={2.95} rate={1.7} /></Sequence>
       </Shot>
       <AbsoluteFill style={{ justifyContent: 'flex-end', alignItems: 'center', background: 'linear-gradient(to top, rgba(10,12,15,0.96) 0%, rgba(10,12,15,0.8) 16%, transparent 34%)' }}>
         <div style={{ marginBottom: 60, display: 'flex', gap: 30, fontFamily: FONT, fontSize: 84, fontWeight: 900, letterSpacing: '-0.025em' }}>
@@ -116,8 +118,8 @@ const Holdem: React.FC = () => (
   <Scene len={S.holdem}>
     <Backdrop />
     <Shot len={S.holdem} from={0.88} to={0.93} origin="50% 40%">
-      <Sequence durationInFrames={70} layout="none"><Clip src="hero.mp4" at={10.25} /></Sequence>
-      <Sequence from={70} layout="none"><Clip src="hero.mp4" at={31.6} rate={1.6} /></Sequence>
+      <Sequence durationInFrames={75} layout="none"><Clip src="hero.mp4" at={10.25} /></Sequence>
+      <Sequence from={75} layout="none"><Clip src="hero.mp4" at={31.6} rate={1.6} /></Sequence>
     </Shot>
     <Caption sub="Nothing to download. Nothing to pay.">No sign-up. Free.</Caption>
   </Scene>
@@ -126,7 +128,7 @@ const Holdem: React.FC = () => (
 const GAMES: [string, string][] = [['plo-mid.png', 'Omaha'], ['stud-mid.png', 'Seven Card Stud'], ['razz-mid.png', 'Razz'], ['badugi-mid.png', 'Badugi']];
 const Games: React.FC = () => {
   const f = useCurrentFrame();
-  const each = 36;
+  const each = 30;
   const listAt = each * GAMES.length;
   return (
     <Scene len={S.games}>
@@ -161,14 +163,14 @@ const Games: React.FC = () => {
 
 const Extras: React.FC = () => {
   const f = useCurrentFrame();
-  const cut = 162;
+  const cut = 150;
   return (
     <Scene len={S.extras}>
       <Backdrop />
       <Shot len={S.extras} from={0.9} to={0.95} origin="50% 40%">
-        <Sequence durationInFrames={130} layout="none"><Clip src="hero.mp4" at={98.8} rate={2.4} /></Sequence>
+        <Sequence durationInFrames={120} layout="none"><Clip src="hero.mp4" at={98.8} rate={2.6} /></Sequence>
         {/* Skips half a second where the loser's rebuy window flashes up. */}
-        <Sequence from={130} durationInFrames={cut - 130} layout="none"><Clip src="hero.mp4" at={110.1} /></Sequence>
+        <Sequence from={120} durationInFrames={cut - 120} layout="none"><Clip src="hero.mp4" at={110.1} /></Sequence>
         <Sequence from={cut} layout="none"><Clip src="hero.mp4" at={147.3} rate={1.4} /></Sequence>
       </Shot>
       {f < cut ? <Caption sub="All in? Deal the rest two times.">Run it twice.</Caption> : null}
@@ -225,6 +227,48 @@ const Fair: React.FC = () => {
   );
 };
 
+// What PokerNow offers comes from its own plans page (pokernow.com/subscription/plus), read on 29 Dec 2026.
+const ROWS: [string, string, string][] = [
+  ['Bomb pots, 7-2 bounty, double boards', 'Free', 'Coins, or Plus at $9.99 a month'],
+  ['Stud, Razz, Triple Draw, Badugi', 'Yes', 'No'],
+  ['Tournaments start on their own', 'Yes', 'Host presses Start'],
+  ['Notes, full hand history, replay filters', 'Free', 'Plus only'],
+];
+const Compare: React.FC = () => {
+  const f = useCurrentFrame();
+  const cols = '1fr 400px 520px';
+  return (
+    <Scene len={S.compare}>
+      <Backdrop glow="rgba(45,123,79,0.28)" />
+      <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', fontFamily: FONT }}>
+        <Rise at={4} style={{ fontSize: 84, fontWeight: 900, letterSpacing: '-0.03em', color: C.text, marginBottom: 44 }}>
+          The paid extras, <span style={{ color: C.gold }}>free.</span>
+        </Rise>
+        <div style={{ width: 1640 }}>
+          <Rise at={14} style={{ display: 'grid', gridTemplateColumns: cols, alignItems: 'end', padding: '0 36px 14px' }}>
+            <div />
+            <div style={{ textAlign: 'center' }}><Logo size={50} /></div>
+            <div style={{ textAlign: 'center', fontSize: 40, fontWeight: 800, color: C.muted }}>PokerNow</div>
+          </Rise>
+          {ROWS.map(([what, us, them], i) => {
+            const at = 30 + i * 30;
+            const t = interpolate(f, [at, at + 14], [0, 1], { ...clamp, easing: ease });
+            const good = { color: '#6fd39b', fontWeight: 900 } as const;
+            return (
+              <div key={what} style={{ display: 'grid', gridTemplateColumns: cols, alignItems: 'center', padding: '24px 36px', marginTop: 12, borderRadius: 18, background: C.panel, border: `2px solid ${C.line}`, opacity: t, transform: `translateX(${(1 - t) * -60}px)` }}>
+                <div style={{ fontSize: 42, fontWeight: 700, color: C.text }}>{what}</div>
+                <div style={{ textAlign: 'center', fontSize: 46, ...good }}>✓ {us}</div>
+                <div style={{ textAlign: 'center', fontSize: 36, fontWeight: 600, color: C.muted }}>{them}</div>
+              </div>
+            );
+          })}
+        </div>
+        <Rise at={150} style={{ fontSize: 26, fontWeight: 500, color: '#727c87', marginTop: 30 }}>PokerNow details from its public plans page, December 2026. Not affiliated with PokerNow.</Rise>
+      </AbsoluteFill>
+    </Scene>
+  );
+};
+
 const End: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -234,7 +278,7 @@ const End: React.FC = () => {
       <Backdrop />
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', fontFamily: FONT, textAlign: 'center' }}>
         <div style={{ transform: `scale(${0.7 + 0.3 * s})`, opacity: Math.min(1, s * 1.5) }}><Logo size={210} /></div>
-        <Rise at={28} style={{ fontSize: 54, fontWeight: 700, color: C.text, marginTop: 40 }}>Start a table, send the link, and play with friends.</Rise>
+        <Rise at={28} style={{ fontSize: 54, fontWeight: 700, color: C.text, marginTop: 40 }}>Next poker night, send this link.</Rise>
         <Rise at={44} style={{ marginTop: 44, padding: '20px 44px', borderRadius: 18, background: C.go, color: '#fff', fontSize: 50, fontWeight: 800 }}>rsdp-poker-live.fly.dev</Rise>
       </AbsoluteFill>
     </Scene>
@@ -242,11 +286,12 @@ const End: React.FC = () => {
 };
 
 export const Trailer: React.FC = () => {
-  const scenes: [number, React.FC][] = [[S.open, Open], [S.logo, LogoScene], [S.start, Start], [S.holdem, Holdem], [S.games, Games], [S.extras, Extras], [S.phone, Phone], [S.tourney, Tourney], [S.fair, Fair], [S.end, End]];
+  const scenes: [number, React.FC][] = [[S.open, Open], [S.logo, LogoScene], [S.start, Start], [S.holdem, Holdem], [S.games, Games], [S.extras, Extras], [S.phone, Phone], [S.tourney, Tourney], [S.fair, Fair], [S.compare, Compare], [S.end, End]];
   let at = 0;
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       <style>{fontFace}</style>
+      <Audio src={staticFile('music.wav')} />
       {scenes.map(([len, Comp], i) => {
         const from = at;
         at += len - OVER;

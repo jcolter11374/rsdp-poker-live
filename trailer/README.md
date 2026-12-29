@@ -1,6 +1,6 @@
 # The RSDP Live! trailer
 
-A 49-second promo video, made with [Remotion](https://www.remotion.dev/) (video written as React code). It is a
+A 56-second promo video, made with [Remotion](https://www.remotion.dev/) (video written as React code). It is a
 folder of its own, not one of the site's npm workspaces, so the site never installs or ships any of it.
 
 Everything on screen is the real site, recorded from a **local copy** with made-up players. Nothing is recorded
@@ -22,7 +22,10 @@ from, or sent to, the live site: `capture.mjs` refuses a `fly.dev` address.
 
    The second command prints when each hand started and ended, in seconds. The cards are random, so a new
    recording needs the clip start times in `src/Trailer.tsx` (the `at=` numbers) set from that list.
-3. `cd trailer && npm ci && npm run render`. The video lands in `trailer/out/`.
+3. Make the music: `cd trailer && python3 music/make_music.py` (needs numpy). It writes `public/music.wav`, an
+   original track built from sine waves and noise at 120 beats a minute. Scene lengths in `src/Trailer.tsx` are
+   whole beats, so keep them multiples of 30 frames if you change them.
+4. `npm ci && npm run render`. The video lands in `trailer/out/`.
 
 `remotion.config.ts` points at the Chromium that Claude cloud sessions have; on another machine delete that line
 and Remotion downloads its own.
@@ -31,6 +34,8 @@ and Remotion downloads its own.
 
 - The words on screen must stay true to the site, like the public pages: no "independent" or "tamper-proof"
   about the fairness checks.
-- There is no sound yet.
+- The PokerNow comparison names PokerNow in words only (no logo, artwork or footage). Each row was checked against
+  its public plans page on 29 Dec 2026, apart from the games and tournament-start rows, which come from John's own
+  use of it. Re-check before reusing the scene: their plans change.
 - Remotion is free for individuals and small teams; a company of four or more people needs a paid licence
   (https://www.remotion.dev/license).
