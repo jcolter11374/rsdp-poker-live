@@ -88,7 +88,7 @@ describe('the game lettered on the felt (#542)', () => {
   });
 
   it('takes two lines on a phone when that leaves its letters bigger, and measures without a ResizeObserver', () => {
-    // A phone: the style sheet caps the lettering at 230px, though its letters would take 366 on one line. Nameplates
+    // A phone: the style sheet caps the lettering at 230px, though its letters would take 318 on one line. Nameplates
     // stand over both ends, so it has to shrink.
     const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
     const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
@@ -114,9 +114,9 @@ describe('the game lettered on the felt (#542)', () => {
       );
       const width = parseFloat((container.querySelector('.felt-game') as SVGElement).style.width);
       // Between the plates there are 170px, less the clear cloth. On one line it would be 0.7 of the 230 the phone
-      // allows (366 of letters squeezed into 161). On two lines its letters come out far bigger: 198 wide, at 0.8.
+      // allows (318 of letters squeezed into 161). On two lines its letters come out far bigger: 174 wide, at 0.9.
       expect(container.querySelectorAll('.felt-game textPath')).toHaveLength(2);
-      expect(width).toBeCloseTo(198 * 0.8, 5);
+      expect(width).toBeCloseTo(174 * 0.9, 5);
     } finally {
       rect.mockRestore();
       globalThis.ResizeObserver = observer;

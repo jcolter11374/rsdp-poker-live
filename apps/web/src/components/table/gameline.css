@@ -36,9 +36,18 @@
    always have), and chips lie over it. Always centred. FeltGame sets its width to fit the room between the seats; the
    limits here are its full size on each kind of screen. */
 .board-stack { position: relative; }
-.felt-game { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; max-width: 400px; height: auto; overflow: visible; pointer-events: none; }
-.felt-game text { font-family: 'Cinzel', 'Barlow Condensed', serif; font-size: 27px; font-weight: 700; letter-spacing: 2.5px; fill: var(--feel-gold, #e9b95a); fill-opacity: 0.94; paint-order: stroke; stroke: rgba(0, 0, 0, 0.4); stroke-width: 1.6px; stroke-linejoin: round; }
+.felt-game { position: absolute; left: 50%; top: 50%; translate: -50% calc(-100% + var(--game-shift, 0px) - (30px + 10px + var(--board-cw, 62px) * 1.4) / 2 - 8px); max-width: 400px; height: auto; overflow: visible; pointer-events: none; }
+.felt-game text { font-family: 'Barlow Condensed', 'Inter Variable', sans-serif; font-size: 31px; font-weight: 700; letter-spacing: 2.8px; fill: #fff; fill-opacity: 0.72; paint-order: stroke; stroke: rgba(0, 0, 0, 0.3); stroke-width: 1.2px; stroke-linejoin: round; }
+/* Two rows of board cards (each 0.8 of the usual size) reach higher: there it stands clear of the upper row. */
+.felt-game.tall { translate: -50% calc(-100% + var(--game-shift, 0px) - (30px + 30px + var(--board-cw, 62px) * 2.24) / 2 - 8px); }
+.felt.compact .felt-game.tall { translate: -50% calc(-100% + var(--game-shift, 0px) - (22px + 12px + 54px * 2.24) / 2 - 5px); }
+/* A game with no board: only the pot is in the middle, and the lettering stands just over it. */
+.felt-game.boardless { translate: -50% calc(-100% + var(--game-shift, 0px) - 30px / 2 - 8px); }
+.felt.compact .felt-game.boardless { translate: -50% calc(-100% + var(--game-shift, 0px) - 22px / 2 - 5px); }
+/* When a hand is over the winner's lines take the middle of the table: the lettering steps back until the next deal. */
+.felt-game { transition: opacity 0.2s; }
+.felt.showdown .felt-game { opacity: 0; }
 .felt.grown .felt-game { max-width: calc(400px * max(1, min(var(--k), 1.3))); }
 /* What the middle holds is drawn over the lettering, a winner's line above all. */
 .board-stack > :is(.board-row, .pots, .results, .next-hand, .board-notice) { position: relative; }
-.felt.compact .felt-game { bottom: calc(100% + 4px); max-width: min(230px, 60vw); }
+.felt.compact .felt-game { translate: -50% calc(-100% + var(--game-shift, 0px) - (22px + 4px + 54px * 1.4) / 2 - 5px); max-width: min(230px, 60vw); }
