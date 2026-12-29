@@ -189,7 +189,9 @@ the pull request like any review (step 3 of
    request ([Keeping the docs current](#keeping-the-docs-current));
 5. anything people see has been looked at on a phone-sized and a
    desktop-sized screen, with screenshots in the pull request when the look
-   changes. If shared styles or the table screen change, that includes a
+   changes. Phone-sized means both an iPhone size and a Pixel size (Chrome
+   on a Pixel shows about 412 by 783, and 863 by 360 on its side); the
+   smoke test's phone table step lists the sizes it checks. If shared styles or the table screen change, that includes a
    table where it's your turn, so the action buttons and clock still show.
 
 **A release takes the path of its riskiest change.** If everything waiting
