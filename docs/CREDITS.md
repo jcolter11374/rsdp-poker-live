@@ -25,10 +25,9 @@ Everything underneath the poker is other people's work, used under their open-so
 | [nanoid](https://github.com/ai/nanoid) | Makes the short random codes in table and tournament links. | MIT |
 | [tsx](https://tsx.is/) and [esbuild](https://esbuild.github.io/) | Let the server run TypeScript directly, turning it into JavaScript as it starts. | MIT |
 | [Inter](https://rsms.me/inter/) by Rasmus Andersson and the Inter Project Authors | The main font. | SIL Open Font License 1.1 |
-| [Barlow Condensed](https://github.com/jpt/barlow) by the Barlow Project Authors | The font for big numbers like chip counts and the pot. | SIL Open Font License 1.1 |
-| [Cinzel](https://github.com/NDISCOVER/Cinzel) by Natanael Gama and the Cinzel Project Authors | The font for the game's name lettered on the table. | SIL Open Font License 1.1 |
+| [Barlow Condensed](https://github.com/jpt/barlow) by the Barlow Project Authors | The font for big numbers like chip counts and the pot, and for the game's name lettered on the table. | SIL Open Font License 1.1 |
 
-The three fonts come through [Fontsource](https://fontsource.org/), which packages free fonts for websites.
+The two fonts come through [Fontsource](https://fontsource.org/), which packages free fonts for websites.
 
 Each of these uses smaller packages of its own, and those use others: more than a hundred packages in all. The full list, with each one's version and license, is at the bottom of the [credits page](https://rsdp-poker-live.fly.dev/credits) on the site.
 

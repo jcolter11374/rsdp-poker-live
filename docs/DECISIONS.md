@@ -55,7 +55,8 @@ How this file works:
 | [D42](#d42-how-a-review-is-run-and-who-merges-is-written-down) | How a review is run, and who merges, is written down | 2026-11-17 | John agreed; details Claude |
 | [D43](#d43-rare-hints-during-an-all-in-runout-are-left-as-they-are-for-now) | Rare hints during an all-in runout are left as they are, for now | 2026-11-17 | John |
 | [D44](#d44-a-phone-held-upright-gets-a-slim-table) | A phone held upright gets a slim table | 2026-11-19 | John; details Claude |
-| [D45](#d45-the-game-is-lettered-on-the-felt) | The game is lettered on the felt | 2026-12-27 | John; details Claude |
+| [D45](#d45-the-game-is-lettered-on-the-felt) | The game is lettered on the felt (look and placement replaced by D46) | 2026-12-27 | John; details Claude |
+| [D46](#d46-the-felt-lettering-is-plain-white-and-stays-in-one-spot) | The felt lettering is plain white and stays in one spot | 2026-12-29 | John; details Claude |
 
 ---
 
@@ -529,3 +530,12 @@ How this file works:
 - **Deliberate simplifications:** chips and a winner's line lie over the lettering, as they would over print on a real table. With two boards or two runs the middle is taller and the lettering can end up small or partly under a seat; the top bar still names the game. It is hidden from screen readers, which hear the game from the page's heading and the announcements.
 - **Not done:** a felt colour for each kind of game, and the other styles mocked up (a gold plaque, a painted script, the name pressed large into the cloth, a tag by the player's own hand). John saw them and chose this one.
 - **Where:** `apps/web/src/components/table/FeltGame.tsx`, `gameline.css`, `boardScale` in `Table.tsx` (which skips it), the corner box in `apps/web/src/tournament/TableStrip.tsx`. The font is Cinzel, bundled with the site like the others ([/credits](CREDITS.md)).
+
+## D46. The felt lettering is plain white and stays in one spot
+
+- **Decided:** 2026-12-29, by John, a day after the gold lettering of [D45](#d45-the-game-is-lettered-on-the-felt) went live: he was "starting to not like the gold table lettering", asked for "the white you proposed before" (the first mock-up), and said "I also don't want it to move around the table. It should be displayed where the flop doesn't get in its way". This replaces D45's look and placement; that the game is lettered on the felt at every table, and what it names, stand.
+- **What was wrong:** the lettering stood on top of the pot and board. Those grow, shrink and shift as the cards come, and the lettering went with them: measured on a copy, 5 spots through one Hold'em hand on a laptop and 15 on a wide, short screen, at changing sizes.
+- **Decision:** plain soft-white capitals in the site's condensed type (Barlow Condensed), on a straight line, centred, at a spot of its own on the felt: over where the pot and one row of board cards stand, so a full board never reaches it. It keeps that spot and its size through a hand and from hand to hand; it is measured again only when someone sits down or leaves or the table changes size (issue #549). The tournament corner box's game line is white in the same type. The Cinzel font is no longer bundled.
+- **Where the spot differs, and why:** with two rows of board cards (two boards, or run twice) it stands higher, clear of the upper row, so it steps up once when a second run appears. In a game with no board (stud, draw) only the pot is in the middle, and it stands just over the pot. A mixed game therefore has two spots, one per kind of game, and changes between them when the game does.
+- **Deliberate simplifications:** while the winner's lines show at the end of a hand the lettering fades out, and returns at the next deal: the lines take the room it stands in. Chips bet from the seats above can lie over it for a moment. The board shifts a few pixels as seats' cards come and go; the lettering takes the highest spot the board has had, so it can step up during the first hand after someone sits or the window changes, and then stays. On a wide, short table with two rows of board it is small.
+- **Where:** `apps/web/src/components/table/FeltGame.tsx`, `gameline.css`, `gameShift` in `Table.tsx`, `.tn-corner-game` in `apps/web/src/tournament/tournament.css`.

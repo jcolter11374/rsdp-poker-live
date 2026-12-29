@@ -1,6 +1,7 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { BettingKind } from '@rsdp/engine/core';
 import type { TableView } from '@rsdp/engine/wire';
+import { getVariant } from '@rsdp/engine/variants';
 import { levelGameNow } from '../../tournament/gameClock';
 import { useNow, useTournament } from '../../tournament/hooks';
 import { gameHeading, type GameStep } from './gameChange';
@@ -8,7 +9,7 @@ import { gameHeading, type GameStep } from './gameChange';
 /*
  * The game being played, lettered on the felt just over the pot and the board, where players are looking (#542). The
  * top bar names the game too, but in a corner of the screen, and players in a mixed game kept forgetting which one was
- * on. It is print on the cloth, in gold capitals on a curve as a card room letters its tables (John's pick, D45): it
+ * on. It is print on the cloth, in plain white capitals on a straight line (John, 2026-12-29, D46; first gold on a curve, D45): it
  * takes no room in the board's column, so the pot and the board sit where they always have and nothing moves for it,
  * and chips lie over it. It is drawn as big as the room between the seats around it allows (roomFor), so a full table
  * of Omaha hands, whose seats reach furthest in, still shows all of it. It is always centred over the pot.
@@ -37,26 +38,32 @@ export function letteringLines(name: string, longest = LINE_LETTERS): string[] {
   return [text.slice(0, at), text.slice(at + 1)];
 }
 
-export function FeltGame({ view }: { view: TableView }) {
+/**
+ * `shift`: how far the board's middle stands from the felt's, in pixels down (Table.tsx). `tall`: the board is in two
+ * rows (two boards, or run twice), so the lettering stands higher to stay clear of the upper one. `boardOut`: a card
+ * lies in the middle, which in a game with no board happens only when a full stud table runs out of cards.
+ */
+export function FeltGame({ view, shift = 0, tall = false, boardOut = false }: { view: TableView; shift?: number; tall?: boolean; boardOut?: boolean }) {
   const game = tableGame(view);
-  // Seats change width with the cards they hold (a stud hand grows by the street), so the room is measured again then.
-  const layout = `${view.hand?.handNumber ?? 0}:${view.hand?.street ?? 0}:${view.hand?.phase ?? ''}:${view.seats.map((seat) => (seat ? 1 : 0)).join('')}`;
-  if (game) return <Lettering game={game} layout={layout} />;
+  // It keeps one size and one spot through a hand and from hand to hand (John, 2026-12-29): the room is measured again
+  // only when someone sits down or leaves, or the table changes size.
+  const layout = view.seats.map((seat) => (seat ? 1 : 0)).join('');
+  if (game) return <Lettering game={game} layout={layout} shift={shift} tall={tall} boardOut={boardOut} />;
   // A tournament table before its first hand: the clock says which game the level plays.
-  return view.tournamentId ? <FromClock tournamentId={view.tournamentId} layout={layout} /> : null;
+  return view.tournamentId ? <FromClock tournamentId={view.tournamentId} layout={layout} shift={shift} tall={tall} boardOut={boardOut} /> : null;
 }
 
-function FromClock({ tournamentId, layout }: { tournamentId: string; layout: string }) {
+function FromClock({ tournamentId, layout, shift, tall, boardOut }: { tournamentId: string; layout: string; shift: number; tall: boolean; boardOut: boolean }) {
   const { state, skew } = useTournament(tournamentId);
   const now = useNow(500) + skew;
   const game = state ? levelGameNow(state, now) : null;
-  return game ? <Lettering game={game} layout={layout} /> : null;
+  return game ? <Lettering game={game} layout={layout} shift={shift} tall={tall} boardOut={boardOut} /> : null;
 }
 
 /** In the drawing's own units: a letter's advance, a line's height, and how far a line's ends dip below its middle. */
-const LETTER = 21;
+const LETTER = 18;
 const LINE = 31;
-const DIP = 16;
+const DIP = 0;
 
 interface Rect {
   left: number;
@@ -96,7 +103,7 @@ export function roomFor(x: number, bottom: number, slices: Slice[], seats: Rect[
 }
 
 /** The capitals stand this far above the line they are written on, in the drawing's units. */
-const CAPS = 20;
+const CAPS = 22;
 const SLICES = 8;
 /** A line's curve: how far below its middle the line runs at `dx` from the middle, for a line `half` wide each way. */
 const sagAt = (dx: number, half: number, sag: number) => sag * (2 * (dx / half) ** 2 - 1);
@@ -137,8 +144,8 @@ function slicesOf({ w, h, rows }: Drawing, px: number): Slice[] {
   return slices;
 }
 
-/** The curves tried, deepest first: where the cloth over the pot is shallow, a flatter line keeps its letters big. */
-const DIPS = [DIP, DIP / 2, 0];
+/** The curves tried. One, and straight: the drawing can still curve a line (the first, gold lettering did, D45). */
+const DIPS = [DIP];
 
 interface Shape {
   /**
@@ -154,10 +161,21 @@ interface Shape {
 
 /**
  * Hidden from screen readers: the top bar's heading and the announcer already say the game. Always centred over the
- * pot (John, 2026-12-28: beside the board looked off-centre). Of its curve and, for a long name, one line or two, it
- * takes the shape that leaves its letters biggest in the room between the seats there; the deepest curve when several do.
+ * board (John, 2026-12-28: beside the board looked off-centre), at a spot of its own that the pot and board don't move
+ * (John, 2026-12-29). Of one line or two it takes the shape that leaves its letters biggest in the room between the
+ * seats there.
  */
-function Lettering({ game, layout }: { game: GameStep & { betting?: BettingKind }; layout: string }) {
+/** A game with no board in the middle (stud, draw): only the pot stands there, and the lettering stands just over it. */
+function boardless(gameId: string): boolean {
+  try {
+    return getVariant(gameId).family !== 'flop';
+  } catch {
+    return false;
+  }
+}
+
+function Lettering({ game, layout, shift, tall, boardOut }: { game: GameStep & { betting?: BettingKind }; layout: string; shift: number; tall: boolean; boardOut: boolean }) {
+  const spot = tall ? ' tall' : boardless(game.gameId) && !boardOut ? ' boardless' : '';
   const id = useId();
   const svg = useRef<SVGSVGElement>(null);
   const name = gameHeading(game.gameId, game.betting);
@@ -215,14 +233,13 @@ function Lettering({ game, layout }: { game: GameStep & { betting?: BettingKind 
     settle();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(settle);
     watch?.observe(felt);
-    if (el.parentElement) watch?.observe(el.parentElement);
     return () => {
       clearTimeout(later);
       watch?.disconnect();
     };
-  }, [text, layout]);
+  }, [text, layout, shift, spot]);
   return (
-    <svg ref={svg} className="felt-game" viewBox={`0 0 ${w} ${h}`} style={{ width: shape.width ?? w }} aria-hidden="true" data-game={text}>
+    <svg ref={svg} className={`felt-game${spot}`} viewBox={`0 0 ${w} ${h}`} style={{ width: shape.width ?? w, '--game-shift': `${shift}px` } as CSSProperties} aria-hidden="true" data-game={text}>
       {rows.map(({ line, half, y, sag }, i) => (
         <g key={i}>
           <path id={`${id}-${i}`} d={`M ${w / 2 - half} ${y + sag} Q ${w / 2} ${y - 3 * sag} ${w / 2 + half} ${y + sag}`} fill="none" />

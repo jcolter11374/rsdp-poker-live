@@ -594,8 +594,7 @@ function boardScale(felt: HTMLElement, stack: HTMLElement): number {
   const items: (Box & { line: boolean })[] = [];
   for (const child of stack.children) {
     for (const part of child.classList.contains('results') ? [...child.children] : [child]) {
-      // The game's lettering is print on the cloth (FeltGame): seats lie over it, so the middle never shrinks to clear it.
-      if (part.classList.contains('unseen') || part.classList.contains('felt-game')) continue;
+      if (part.classList.contains('unseen')) continue;
       let b = grownIn(part, now);
       if (!b.right && !b.bottom) continue;
       for (const card of part.querySelectorAll<HTMLElement>('.playing-card')) {
@@ -1154,6 +1153,14 @@ export function Table({
     });
     boardShift = Math.max(-h * 0.15, Math.min(h * 0.15, (above + below) / 2 - center.y));
   }
+  const highest = useRef({ key: '', shift: 0 });
+  // The game's lettering stands over the board and must not move with it (John, 2026-12-29): the board shifts a little as
+  // seats' cards come and go, so the lettering keeps the highest spot the board has had at this table size with these
+  // seats taken. It can step up during the first hand after either changes, and then stays.
+  const shiftKey = `${Math.round(w)}x${Math.round(h)}:${compact}:${view.seats.map((s) => (s ? 1 : 0)).join('')}`;
+  if (highest.current.key !== shiftKey) highest.current = { key: shiftKey, shift: Math.round(boardShift) };
+  else if (boardShift < highest.current.shift) highest.current.shift = Math.round(boardShift);
+  const gameShift = highest.current.shift;
   // Where the middle would run onto a player's nameplate or cards (two runs of the board, several winners' lines, a short
   // wide window), it is drawn smaller until it doesn't (#417). The seats don't move for it, and a scale doesn't change the
   // layout this measures, so it can't feed back on itself. Within a hand (at one window size) it only ever gets smaller, as
@@ -1382,9 +1389,10 @@ export function Table({
       style={{ ...feltStyle(prefs, view.settings.table.felt), '--seat-scale': seatScale, ...(grown ? { '--k': k, '--sk': seatScale, '--side-margin': `${sideMargin}px`, '--top-margin': `${topMargin}px` } : {}), ...(boardCard ? { '--board-cw': `${boardCard}px` } : {}), ...(handFit ? { '--fit-cw': `${handFit.cw}px`, '--fit-overlap': `${-handFit.overlap}px`, '--fit-shift': `${handFit.shift}px` } : {}) } as CSSProperties}
     >
       <FeltEmblem />
+      {/* Print on the cloth, in one spot: outside the board, which grows, shrinks and shifts as the cards come. */}
+      <FeltGame view={view} shift={gameShift} tall={multiRun || multiBoard} boardOut={runs.some((run) => run.some((cards) => cards.length > 0))} />
       <div className={`board${multiRun || multiBoard ? ' multi' : ''}`} style={boardShift ? { translate: `0 ${Math.round(boardShift)}px` } : undefined}>
         <div className="board-stack" ref={stack} style={boardFit < 1 ? { scale: String(boardFit) } : undefined}>
-        <FeltGame view={view} />
         {runs.map((run, r) =>
           run.map((cards, b) => {
             // Run it twice: the second run's first cards are the first run's, carried down as the board splits, not dealt again (#372).

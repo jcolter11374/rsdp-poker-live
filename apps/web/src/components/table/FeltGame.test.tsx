@@ -52,6 +52,21 @@ describe('the game lettered on the felt (#542)', () => {
     expect(container.querySelectorAll('.felt-game textPath')).toHaveLength(2);
   });
 
+  it('has a spot of its own on the felt: over a row of board, higher over two, just over the pot in a game with none (#549)', () => {
+    const spot = (c: HTMLElement) => c.querySelector('.felt-game')!;
+    const flop = render(<FeltGame view={viewWith({ hand: hand('nlhe', 'no-limit') })} shift={-12} />);
+    expect(spot(flop.container).getAttribute('class')).toBe('felt-game');
+    // Where the board's middle stands, as Table worked it out: the style sheet places the lettering from that.
+    expect((spot(flop.container) as SVGElement).style.getPropertyValue('--game-shift')).toBe('-12px');
+    flop.rerender(<FeltGame view={viewWith({ hand: hand('nlhe', 'no-limit') })} tall />);
+    expect(spot(flop.container).classList.contains('tall')).toBe(true);
+    const stud = render(<FeltGame view={viewWith({ hand: hand('stud8', 'fixed-limit') })} />);
+    expect(spot(stud.container).classList.contains('boardless')).toBe(true);
+    // A full stud table that runs out of cards deals one to the middle: the lettering stands clear of it.
+    stud.rerender(<FeltGame view={viewWith({ hand: hand('stud8', 'fixed-limit') })} boardOut />);
+    expect(spot(stud.container).classList.contains('boardless')).toBe(false);
+  });
+
   it('can be drawn on a flatter curve, which stands lower: the shape tried where the cloth over the pot is shallow', () => {
     const curved = drawingOf(["NO-LIMIT HOLD'EM"], 16);
     const flat = drawingOf(["NO-LIMIT HOLD'EM"], 0);
@@ -88,7 +103,7 @@ describe('the game lettered on the felt (#542)', () => {
   });
 
   it('takes two lines on a phone when that leaves its letters bigger, and measures without a ResizeObserver', () => {
-    // A phone: the style sheet caps the lettering at 230px, though its letters would take 366 on one line. Nameplates
+    // A phone: the style sheet caps the lettering at 230px, though its letters would take 318 on one line. Nameplates
     // stand over both ends, so it has to shrink.
     const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
     const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
@@ -114,9 +129,9 @@ describe('the game lettered on the felt (#542)', () => {
       );
       const width = parseFloat((container.querySelector('.felt-game') as SVGElement).style.width);
       // Between the plates there are 170px, less the clear cloth. On one line it would be 0.7 of the 230 the phone
-      // allows (366 of letters squeezed into 161). On two lines its letters come out far bigger: 198 wide, at 0.8.
+      // allows (318 of letters squeezed into 161). On two lines its letters come out far bigger: 174 wide, at 0.9.
       expect(container.querySelectorAll('.felt-game textPath')).toHaveLength(2);
-      expect(width).toBeCloseTo(198 * 0.8, 5);
+      expect(width).toBeCloseTo(174 * 0.9, 5);
     } finally {
       rect.mockRestore();
       globalThis.ResizeObserver = observer;
