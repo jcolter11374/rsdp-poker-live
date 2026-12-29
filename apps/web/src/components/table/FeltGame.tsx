@@ -9,7 +9,7 @@ import { gameHeading, type GameStep } from './gameChange';
 /*
  * The game being played, lettered on the felt just over the pot and the board, where players are looking (#542). The
  * top bar names the game too, but in a corner of the screen, and players in a mixed game kept forgetting which one was
- * on. It is print on the cloth, in gold capitals on a curve as a card room letters its tables (John's pick, D45): it
+ * on. It is print on the cloth, in plain white capitals on a straight line (John, 2026-12-29, D46; first gold on a curve, D45): it
  * takes no room in the board's column, so the pot and the board sit where they always have and nothing moves for it,
  * and chips lie over it. It is drawn as big as the room between the seats around it allows (roomFor), so a full table
  * of Omaha hands, whose seats reach furthest in, still shows all of it. It is always centred over the pot.
@@ -144,7 +144,7 @@ function slicesOf({ w, h, rows }: Drawing, px: number): Slice[] {
   return slices;
 }
 
-/** The curves tried, deepest first: where the cloth over the pot is shallow, a flatter line keeps its letters big. */
+/** The curves tried. One, and straight: the drawing can still curve a line (the first, gold lettering did, D45). */
 const DIPS = [DIP];
 
 interface Shape {
@@ -161,8 +161,9 @@ interface Shape {
 
 /**
  * Hidden from screen readers: the top bar's heading and the announcer already say the game. Always centred over the
- * pot (John, 2026-12-28: beside the board looked off-centre). Of its curve and, for a long name, one line or two, it
- * takes the shape that leaves its letters biggest in the room between the seats there; the deepest curve when several do.
+ * board (John, 2026-12-28: beside the board looked off-centre), at a spot of its own that the pot and board don't move
+ * (John, 2026-12-29). Of one line or two it takes the shape that leaves its letters biggest in the room between the
+ * seats there.
  */
 /** A game with no board in the middle (stud, draw): only the pot stands there, and the lettering stands just over it. */
 function boardless(gameId: string): boolean {

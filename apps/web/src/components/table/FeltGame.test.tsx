@@ -52,6 +52,21 @@ describe('the game lettered on the felt (#542)', () => {
     expect(container.querySelectorAll('.felt-game textPath')).toHaveLength(2);
   });
 
+  it('has a spot of its own on the felt: over a row of board, higher over two, just over the pot in a game with none (#549)', () => {
+    const spot = (c: HTMLElement) => c.querySelector('.felt-game')!;
+    const flop = render(<FeltGame view={viewWith({ hand: hand('nlhe', 'no-limit') })} shift={-12} />);
+    expect(spot(flop.container).getAttribute('class')).toBe('felt-game');
+    // Where the board's middle stands, as Table worked it out: the style sheet places the lettering from that.
+    expect((spot(flop.container) as SVGElement).style.getPropertyValue('--game-shift')).toBe('-12px');
+    flop.rerender(<FeltGame view={viewWith({ hand: hand('nlhe', 'no-limit') })} tall />);
+    expect(spot(flop.container).classList.contains('tall')).toBe(true);
+    const stud = render(<FeltGame view={viewWith({ hand: hand('stud8', 'fixed-limit') })} />);
+    expect(spot(stud.container).classList.contains('boardless')).toBe(true);
+    // A full stud table that runs out of cards deals one to the middle: the lettering stands clear of it.
+    stud.rerender(<FeltGame view={viewWith({ hand: hand('stud8', 'fixed-limit') })} boardOut />);
+    expect(spot(stud.container).classList.contains('boardless')).toBe(false);
+  });
+
   it('can be drawn on a flatter curve, which stands lower: the shape tried where the cloth over the pot is shallow', () => {
     const curved = drawingOf(["NO-LIMIT HOLD'EM"], 16);
     const flat = drawingOf(["NO-LIMIT HOLD'EM"], 0);

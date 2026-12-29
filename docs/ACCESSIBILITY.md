@@ -74,7 +74,7 @@ yet tried it with a real screen reader; see "Known and left".
   (leaderboard, lobby, invite codes) have words for screen readers.
 - **The game lettered on the felt** (#542) is for the eye only and is hidden
   from screen readers: the game is in the page's top bar, and each new game
-  is announced. Its gold on the felt's colours is large display lettering.
+  is announced. Its soft white on the felt's colours is large display lettering.
 - **Names and states:** the chips-or-big-blinds switch is named by the words
   on it; the open tab in the table's panel and its settings is announced;
   the move buttons and the bet box say their keyboard shortcuts (F, K, C,

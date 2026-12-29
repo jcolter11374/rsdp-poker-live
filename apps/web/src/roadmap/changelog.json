@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "id": "2026.12.29",
+      "date": "2026-12-29",
+      "fixes": [
+        "The game's name on the table is now plain white instead of gold, and it stays in one spot. It used to ride on top of the pot, so it slid and changed size as the flop, turn and river came. Now it keeps one place on the felt, above where the pot and board go, at one size through the hand. It steps aside while the winner's line shows. In Stud and draw games, which have no board, it sits just over the pot."
+      ]
+    },
+    {
       "id": "2026.12.28",
       "date": "2026-12-28",
       "fixes": [
