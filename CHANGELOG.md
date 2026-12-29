@@ -30,7 +30,7 @@ _The game is written on the table_
 
 ### New
 
-- **The game, lettered on the felt.** Whatever game is on, its name is now on the table in plain white capitals, just above the pot and board: No-Limit Hold'em, Stud Hi-Lo, 2-7 Triple Draw. In a mixed game it changes with the game. It is still named at the top of the screen too, and a banner still marks each change. On a wide screen, a tournament's box in the bottom right corner leads with the game as well.
+- **The game, lettered on the felt.** Whatever game is on, its name is now on the table in gold capitals, just over the pot: No-Limit Hold'em, Stud Hi-Lo, 2-7 Triple Draw. In a mixed game it changes with the game. It is still named at the top of the screen too, and a banner still marks each change. On a wide screen, a tournament's box in the bottom right corner leads with the game as well.
 
 ### Fixed and changed
 
